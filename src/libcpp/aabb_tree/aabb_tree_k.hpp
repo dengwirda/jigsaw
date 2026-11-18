@@ -35,7 +35,7 @@
  *
 ------------------------------------------------------------
  *
- * Last updated: 07 Nov., 2026
+ * Last updated: 18 Nov., 2026
  *
  * Copyright 2013-2026
  * Darren Engwirda
@@ -480,7 +480,7 @@
 
     /*------------------------------ push items onto root */
         init_aabb_node (this->_root);
-        
+
         {        
         item_data *_hptr   = nullptr;
         item_data *_idat   = nullptr;
@@ -532,8 +532,7 @@
             this->_work._pop_tail (_pnod);
 
         /*---------- find best "split" axis for this node */
-            find_best_axis (_pnod, _bdim ,
-                            _blen) ;
+            find_best_axis (_pnod, _bdim, _blen);
 
             if (_bdim == -1)  continue;
 
@@ -569,64 +568,15 @@
             _spos = (real_type)(_SPOS/_cnum);
             }
             else
-            if (_RULE == median_split)
+            if (_RULE == window_split ||
+                _RULE == median_split )
             {
         /*---------- split pos. - median of items in node */
 
         //  (1+-a)-approx. with probability p
         //  require: 1/a^2 + log(1/p) samples
             size_t _nsel =
-           (size_t)(+500 * std::log2(_nnum + 1) + 1) ;
-
-            size_t _filt = _nnum / _nsel + 1;
-            size_t _njmp = _filt ;
-            size_t _inum = +0;
-            _sort.clear();
-            for(_iptr  = _hptr ; _iptr != nullptr ;
-                _iptr  = _next ,
-                _inum += +1  )
-            {
-                _next  = _iptr-> _next ;
-        /*------------------------------- partition items */
-                if (_iptr->_data
-                    .plen (_bdim) > _blen)
-                {
-                     push_item(_pptr, _iptr);
-                    _pnum += +1 ;
-                }
-                else
-                {
-                     push_item(_cptr, _iptr);
-                    _cnum += +1 ;
-
-                    if(_inum >= _njmp)
-                    {
-                    _sort.push_tail(
-                    _iptr->_data.pmid(_bdim)) ;
-
-                    _njmp +=    _filt;
-                    }
-                }
-            }
-
-            if(!_sort.empty())
-            {
-            algorithms::qsort(
-                _sort.head(), _sort.tend(),
-                    std::less<real_type>()) ;
-
-            _spos = _sort[_sort.count() / 2];
-            }
-            }
-            else
-            if (_RULE == window_split)
-            {
-        /*---------- split pos. - window of items in node */
-
-        //  (1+-a)-approx. with probability p
-        //  require: 1/a^2 + log(1/p) samples
-            size_t _nsel =
-           (size_t)(+500 * std::log2(_nnum + 1) + 1) ;
+           (size_t)(+100 * std::log2(_nnum + 1) + 1) ;
 
             size_t _filt = _nnum / _nsel + 1;
             size_t _njmp = _filt ;
@@ -665,15 +615,20 @@
 
             if(!_sort.empty())     // middle-median blend
             {
-            algorithms::qsort(
-                _sort.head(), _sort.tend(),
-                    std::less<real_type>()) ;
+            auto _kpos = _sort.head() + _sort.count() / 2 ;
 
-            _spos = _sort[_sort.count() / 2];
+            algorithms::qsift(
+                _sort.head(), _kpos, _sort.tend(),
+                std::less<real_type>());
+            _spos =*_kpos ;
+
+            if (_RULE == window_split)
+            {
             _SPOS/= _cnum ;
-
             _spos = (real_type)(+1./3.*_spos) +
                     (real_type)(+2./3.*_SPOS) ;
+            }
+
             }
             }
 
