@@ -81,6 +81,7 @@
     typedef void    void_type ;
     typedef bool    bool_type ;
     typedef char    char_type ;
+    typedef signed char signed_char_type ;
 
 /*
 ------------------------------------------------------------
