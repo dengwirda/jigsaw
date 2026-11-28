@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 25 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2020--2026
      * Darren Engwirda
@@ -2390,19 +2390,76 @@
 
     /*
     --------------------------------------------------------
+     * de-duplicate helpers for CONNECT-k routines.
+    --------------------------------------------------------
+     */
+
+    template <bool use_hash,
+        typename  connector, 
+        typename  conn_filt>
+    __inline_call bool_type push_conn (
+        connector&_list, 
+        size_t    _ioff,
+        conn_pair const& _item,
+        conn_filt&_hash,
+        std::integral_constant<bool, use_hash>
+        )
+    {
+        if constexpr (use_hash)
+        {
+            uint64_t _key = 
+               (uint64_t(_item._cell) << +8) |
+                uint8_t (_item._kind) ;
+            if (!_hash.push(_key))
+                return false ;
+        }
+        else
+        {
+            if (!algorithms::is_unique(
+                _list.head()+ _ioff,
+                _list.tend(), _item, conn_same()))
+                return false ;
+        }
+
+        _list.push_tail(_item) ;
+        return true ;
+    }
+
+    template <
+        typename  list_type, 
+        typename  indx_type>
+    __inline_call bool_type conn_long (
+        list_type& _list, indx_type _ipos
+        )
+    {
+        size_t constexpr _LONG = 8;
+
+        size_t _size = 0;
+        for (auto _iter = _list.head(_ipos),
+                  _tend = _list.tend(_ipos); 
+                  _iter!= _tend; 
+                ++_iter )
+        {
+            if (++_size > _LONG) return true ;
+        }
+        return false ;
+    }
+
+    /*
+    --------------------------------------------------------
      * CONNECT-1: form this-to-1-cell adj. list.
     --------------------------------------------------------
      */
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __inline_call void_type connect_1 (   // tria-complex
         mesh_type&_mesh ,
         IPTR_TYPE const*_node ,
         char_type _kind ,
-        connector&_conn ,
+        typename mesh_type::connector&_conn ,
+        typename mesh_type::conn_filt&_hash ,
         tria_cell _type
         )
     {
@@ -2412,19 +2469,19 @@
                       _type) )
         {
             connect_1(_mesh, _ipos, _kind, _conn,
-                      _type) ;
+                      _hash, _type) ;
         }
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __inline_call void_type connect_1 (   // mesh-complex
         mesh_type&_mesh ,
         IPTR_TYPE const*_node ,
         char_type _kind ,
-        connector&_conn ,
+        typename mesh_type::connector&_conn ,
+        typename mesh_type::conn_filt&_hash ,
         mesh_cell _type
         )
     {
@@ -2434,34 +2491,35 @@
                       _type) )
         {
             connect_1(_mesh, _ipos, _kind, _conn,
-                      _type) ;
+                      _hash, _type) ;
         }
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __inline_call void_type connect_1 (   // tria-complex
         mesh_type&_mesh ,
         IPTR_TYPE _ipos ,
         char_type _kind ,
-        connector&_conn ,
+        typename mesh_type::connector&_conn ,
+        typename mesh_type::conn_filt&_hash ,
         tria_cell const &
         )
     {
-        connect_1(_mesh, _ipos, _kind, _conn, mesh_cell());
+        connect_1(_mesh, _ipos, 
+                  _kind, _conn, _hash, mesh_cell());
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __normal_call void_type connect_1 (   // mesh-complex
         mesh_type&_mesh ,
         IPTR_TYPE _ipos ,
         char_type _kind ,
-        connector&_conn ,
+        typename mesh_type::connector&_conn ,
+        typename mesh_type::conn_filt& ,
         mesh_cell const &
         )
     {
@@ -2489,14 +2547,14 @@
      */
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __inline_call void_type connect_2 (   // tria-complex
         mesh_type&_mesh ,
         IPTR_TYPE const*_node ,
         char_type _kind ,
-        connector&_conn ,
+        typename mesh_type::connector&_conn ,
+        typename mesh_type::conn_filt&_hash ,
         tria_cell _type
         )
     {
@@ -2506,19 +2564,19 @@
                       _type) )
         {
             connect_2(_mesh, _ipos, _kind, _conn,
-                      _type) ;
+                      _hash, _type) ;
         }
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __inline_call void_type connect_2 (   // mesh-complex
         mesh_type&_mesh ,
         IPTR_TYPE const*_node ,
         char_type _kind ,
-        connector&_conn ,
+        typename mesh_type::connector&_conn ,
+        typename mesh_type::conn_filt&_hash ,
         mesh_cell _type
         )
     {
@@ -2528,39 +2586,41 @@
                       _type) )
         {
             connect_2(_mesh, _ipos, _kind, _conn,
-                      _type) ;
+                      _hash, _type) ;
         }
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __inline_call void_type connect_2 (   // tria-complex
         mesh_type&_mesh ,
         IPTR_TYPE _ipos ,
         char_type _kind ,
-        connector&_conn ,
+        typename mesh_type::connector&_conn ,
+        typename mesh_type::conn_filt&_hash ,
         tria_cell const &
         )
     {
-        connect_2(_mesh, _ipos, _kind, _conn, mesh_cell());
+        connect_2(_mesh, _ipos, 
+                  _kind, _conn, _hash, mesh_cell());
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __normal_call void_type connect_2 (   // mesh-complex
         mesh_type&_mesh ,
         IPTR_TYPE _ipos ,
         char_type _kind ,
-        connector&_conn ,
+        typename mesh_type::connector&_conn ,
+        typename mesh_type::conn_filt&_hash ,
         mesh_cell const &
         )
     {
-        auto _ioff = _conn.count () ;
-        auto _push_edge = [&](IPTR_TYPE _edge)
+        auto _ifac = _conn.count();
+
+        auto _push_edge = [&](IPTR_TYPE _edge, auto _mode)
         {
             auto _head = _mesh._aaE2.head(_edge);
             auto _tend = _mesh._aaE2.tend(_edge);
@@ -2568,21 +2628,20 @@
                       _iadj != _tend;
                     ++_iadj  )
             {
-                if (algorithms::is_unique (
-                    _conn.head()+ _ioff,
-                    _conn.tend(),*_iadj,
-                     conn_same()) )
-                {
-                    _conn.push_tail(*_iadj) ;
-                }
+                push_conn(
+                    _conn, _ifac, *_iadj, _hash, _mode);
             }
         } ;
 
+        _hash.reset();
         switch ( _kind )
         {
         case EDGE2_tag:
             {
-            _push_edge(_ipos);
+            if (conn_long(_mesh._aaE2, _ipos))
+                _push_edge(_ipos, std:: true_type());
+            else
+                _push_edge(_ipos, std::false_type());
             break ;
             }
 
@@ -2595,7 +2654,8 @@
                     ++_iadj  )
             {
                 if (_iadj->_kind == EDGE2_tag)
-                    _push_edge( _iadj->_cell );
+                    _push_edge(
+                        _iadj->_cell, std::true_type());
             }
             break ;
             }
@@ -2606,21 +2666,18 @@
     --------------------------------------------------------
      * CONNECT-3: form this-to-3-cell adj. list.
     --------------------------------------------------------
-     * The distinct face scratch and cell output lists are
-     * appended to; clear them before a fresh query.
-    --------------------------------------------------------
      */
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __inline_call void_type connect_3 (   // tria-complex
         mesh_type&_mesh ,
         IPTR_TYPE const*_node ,
         char_type _kind ,
-        connector&_fset ,
-        connector&_cset ,
+        typename mesh_type::connector&_fset ,
+        typename mesh_type::connector&_cset ,
+        typename mesh_type::conn_filt&_hash ,
         tria_cell _type
         )
     {
@@ -2629,21 +2686,21 @@
         if (find_cell(_mesh, _node, _kind, _ipos,
                       _type) )
         {
-            connect_3(_mesh, _ipos, _kind, _fset, _cset,
-                      _type) ;
+            connect_3(_mesh, _ipos, _kind, 
+                      _fset, _cset, _hash, _type) ;
         }
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __inline_call void_type connect_3 (   // mesh-complex
         mesh_type&_mesh ,
         IPTR_TYPE const*_node ,
         char_type _kind ,
-        connector&_fset ,
-        connector&_cset ,
+        typename mesh_type::connector&_fset ,
+        typename mesh_type::connector&_cset ,
+        typename mesh_type::conn_filt&_hash ,
         mesh_cell _type
         )
     {
@@ -2652,28 +2709,28 @@
         if (find_cell(_mesh, _node, _kind, _ipos,
                       _type) )
         {
-            connect_3(_mesh, _ipos, _kind, _fset, _cset,
-                      _type) ;
+            connect_3(_mesh, _ipos, _kind, 
+                      _fset, _cset, _hash, _type) ;
         }
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __normal_call void_type connect_3 (   // tria-complex
         mesh_type&_mesh ,
         IPTR_TYPE _ipos ,
         char_type _kind ,
-        connector&_fset ,  // adj. face set
-        connector&_cset ,  // adj. cell set
+        typename mesh_type::connector&_fset ,  // faces
+        typename mesh_type::connector&_cset ,  // cells
+        typename mesh_type::conn_filt&_hash ,
         tria_cell const &
         )
     {
-        auto _ifac = _fset.count () ;
-        auto _icel = _cset.count () ;
+        auto _ifac = _fset.count();
+        auto _icel = _cset.count();
 
-        auto _push_tri3 = [&](IPTR_TYPE _face)
+        auto _push_tri3 = [&](IPTR_TYPE _face, auto _mode)
         {
             auto _head = _mesh._aaT3.head(_face);
             auto _tend = _mesh._aaT3.tend(_face);
@@ -2681,17 +2738,12 @@
                       _iadj != _tend;
                     ++_iadj  )
             {
-                if (algorithms::is_unique (
-                    _cset.head()+ _icel,
-                    _cset.tend(),*_iadj,
-                     conn_same()) )
-                {
-                    _cset.push_tail(*_iadj) ;
-                }
+                push_conn(
+                    _cset, _icel, *_iadj, _hash, _mode);
             }
         } ;
 
-        auto _push_edge = [&](IPTR_TYPE _edge)
+        auto _push_edge = [&](IPTR_TYPE _edge, auto _mode)
         {
             auto _head = _mesh._aaE2.head(_edge);
             auto _tend = _mesh._aaE2.tend(_edge);
@@ -2699,29 +2751,33 @@
                       _iadj != _tend;
                     ++_iadj  )
             {
-                if (algorithms::is_unique (
-                    _fset.head()+ _ifac,
-                    _fset.tend(),*_iadj,
-                     conn_same()) )
+                if (push_conn(
+                    _fset, _ifac, *_iadj, _hash, _mode))
                 {
-                    _fset.push_tail( *_iadj) ;
                     if (_iadj->_kind == TRIA3_tag)
-                    _push_tri3(_iadj->_cell) ;
+                        _push_tri3(_iadj->_cell, _mode);
                 }
             }
         } ;
 
+        _hash.reset();
         switch ( _kind )
         {
         case TRIA3_tag:
             {
-            _push_tri3(_ipos);
+            if (conn_long(_mesh._aaT3, _ipos))
+                _push_tri3(_ipos, std:: true_type());
+            else
+                _push_tri3(_ipos, std::false_type());
             break ;
             }
 
         case EDGE2_tag:
             {
-            _push_edge(_ipos);
+            if (conn_long(_mesh._aaE2, _ipos))
+                _push_edge(_ipos, std:: true_type());
+            else
+                _push_edge(_ipos, std::false_type());
             break ;
             }
 
@@ -2734,7 +2790,8 @@
                     ++_iadj  )
             {
                 if (_iadj->_kind == EDGE2_tag)
-                    _push_edge( _iadj->_cell );
+                    _push_edge(
+                        _iadj->_cell, std::true_type());
             }
             break ;
             }
@@ -2742,22 +2799,22 @@
     }
 
     template <
-        typename  mesh_type ,
-        typename  connector
+        typename  mesh_type
              >
     __normal_call void_type connect_3 (   // mesh-complex
         mesh_type&_mesh ,
         IPTR_TYPE _ipos ,
         char_type _kind ,
-        connector&_fset ,  // adj. face set
-        connector&_cset ,  // adj. cell set
+        typename mesh_type::connector&_fset ,  // faces
+        typename mesh_type::connector&_cset ,  // cells
+        typename mesh_type::conn_filt&_hash ,
         mesh_cell const &
         )
     {
-        auto _ifac = _fset.count () ;
-        auto _icel = _cset.count () ;
+        auto _ifac = _fset.count();
+        auto _icel = _cset.count();
 
-        auto _push_quad = [&](IPTR_TYPE _face)
+        auto _push_quad = [&](IPTR_TYPE _face, auto _mode)
         {
             auto _head = _mesh._aaQ4.head(_face);
             auto _tend = _mesh._aaQ4.tend(_face);
@@ -2765,17 +2822,12 @@
                       _iadj != _tend;
                     ++_iadj  )
             {
-                if (algorithms::is_unique (
-                    _cset.head()+ _icel,
-                    _cset.tend(),*_iadj,
-                     conn_same()) )
-                {
-                    _cset.push_tail(*_iadj) ;
-                }
+                push_conn(
+                    _cset, _icel, *_iadj, _hash, _mode);
             }
         } ;
 
-        auto _push_tri3 = [&](IPTR_TYPE _face)
+        auto _push_tri3 = [&](IPTR_TYPE _face, auto _mode)
         {
             auto _head = _mesh._aaT3.head(_face);
             auto _tend = _mesh._aaT3.tend(_face);
@@ -2783,17 +2835,12 @@
                       _iadj != _tend;
                     ++_iadj  )
             {
-                if (algorithms::is_unique (
-                    _cset.head()+ _icel,
-                    _cset.tend(),*_iadj,
-                     conn_same()) )
-                {
-                    _cset.push_tail(*_iadj) ;
-                }
+                push_conn(
+                    _cset, _icel, *_iadj, _hash, _mode);
             }
         } ;
 
-        auto _push_edge = [&](IPTR_TYPE _edge)
+        auto _push_edge = [&](IPTR_TYPE _edge, auto _mode)
         {
             auto _head = _mesh._aaE2.head(_edge);
             auto _tend = _mesh._aaE2.tend(_edge);
@@ -2801,38 +2848,45 @@
                       _iadj != _tend;
                     ++_iadj  )
             {
-                if (algorithms::is_unique (
-                    _fset.head()+ _ifac,
-                    _fset.tend(),*_iadj,
-                     conn_same()) )
+                if (push_conn(
+                    _fset, _ifac, *_iadj, _hash, _mode))
                 {
-                    _fset.push_tail( *_iadj) ;
                     if (_iadj->_kind == TRIA3_tag)
-                    _push_tri3(_iadj->_cell) ;
+                        _push_tri3(_iadj->_cell, _mode);
                     else
                     if (_iadj->_kind == QUAD4_tag)
-                    _push_quad(_iadj->_cell) ;
+                        _push_quad(_iadj->_cell, _mode);
                 }
             }
         } ;
 
+        _hash.reset();
         switch ( _kind )
         {
         case TRIA3_tag:
             {
-            _push_tri3(_ipos);
+            if (conn_long(_mesh._aaT3, _ipos))
+                _push_tri3(_ipos, std:: true_type());
+            else
+                _push_tri3(_ipos, std::false_type());
             break ;
             }
 
         case QUAD4_tag:
             {
-            _push_quad(_ipos);
+            if (conn_long(_mesh._aaQ4, _ipos))
+                _push_quad(_ipos, std:: true_type());
+            else
+                _push_quad(_ipos, std::false_type());
             break ;
             }
 
         case EDGE2_tag:
             {
-            _push_edge(_ipos);
+            if (conn_long(_mesh._aaE2, _ipos))
+                _push_edge(_ipos, std:: true_type());
+            else
+                _push_edge(_ipos, std::false_type());
             break ;
             }
 
@@ -2845,7 +2899,8 @@
                     ++_iadj  )
             {
                 if (_iadj->_kind == EDGE2_tag)
-                    _push_edge( _iadj->_cell );
+                    _push_edge(
+                        _iadj->_cell, std::true_type());
             }
             break ;
             }

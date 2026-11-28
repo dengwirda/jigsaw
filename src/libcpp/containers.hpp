@@ -35,9 +35,9 @@
  *
 ------------------------------------------------------------
  *
- * Last updated: 21 Dec., 2018
+ * Last updated: 29 Nov., 2026
  *
- * Copyright 2013-2018
+ * Copyright 2013-2026
  * Darren Engwirda
  * d.engwirda@gmail.com
  * https://github.com/dengwirda/
@@ -72,6 +72,7 @@
 #   include "containers/arraylist.hpp"
 
 #   include "containers/hashtable.hpp"
+#   include "containers/hashindex.hpp"
 #   include "containers/hashtwice.hpp"
 
 #   include "containers/priorityset.hpp"

@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 24 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -264,6 +264,8 @@
 
         typename
             mesh_type::connector _conn;
+        typename 
+            mesh_type::conn_filt _hash;
 
     /*-------------------- seed nodes for cells != const. */
         hfun_seed_mesh<3>( this->_hval,
@@ -301,7 +303,7 @@
 
             _conn.set_count( +0) ;
              this->_mesh.
-            connect_2(_base, POINT_tag, _conn) ;
+            connect_2(_base, POINT_tag, _conn, _hash) ;
 
             for (auto _next  = _conn.head();
                       _next != _conn.tend();

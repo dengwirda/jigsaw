@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 22 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda,
@@ -159,6 +159,8 @@
 
     typedef typename
             mesh_type::connector        conn_list ;
+    typedef typename
+            mesh_type::conn_filt        conn_filt ;
 
     class conn_sets                 // cache neighbourhoods
         {
@@ -283,6 +285,7 @@
     {
     /*------------------------------ mark bnd. item <= -1 */
         conn_list _conn ;
+        conn_filt _hash ;
         iptr_type _nnN1  = +0 ;
         for (auto _node  = _mesh.node().head() ;
                   _node != _mesh.node().tend() ;
@@ -316,7 +319,7 @@
             {
                 _conn.set_count(0);
                 _mesh.connect_2(
-                    _nnE2, EDGE2_tag, _conn) ;
+                    _nnE2, EDGE2_tag, _conn, _hash) ;
 
                 if (_conn.count () != +2)
                 {

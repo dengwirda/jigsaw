@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 25 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -65,6 +65,7 @@
         conn_list &_next ,  // space for adj. lists
         real_list &_qold ,  // list of old adj. costs
         real_list &_qnew ,  // list of new adj. costs
+        conn_filt &_hash ,
         flip_kind  _kind
         )
     {
@@ -86,7 +87,7 @@
             iptr_type _epos = -1 ;
             if (!_mesh.find_edge(_enod, _epos))
                 continue ;
-            _mesh.connect_2(_epos, EDGE2_tag, _conn) ;
+            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
 
             if (_conn.count() != +2) continue ;
 
@@ -126,7 +127,7 @@
             iptr_type _epos = -1 ;
             if (!_mesh.find_edge(_enod, _epos))
                 continue ;
-            _mesh.connect_2(_epos, EDGE2_tag, _conn) ;
+            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
 
             if (_conn.count() != +2) continue ;
 
@@ -168,6 +169,7 @@
         conn_list &_next ,  // space for adj. lists
         real_list/*_qold*/ ,// list of old adj. costs
         real_list/*_qnew*/ ,// list of new adj. costs
+        conn_filt &_hash ,
         flip_kind/*_kind*/
         )
     {
@@ -189,7 +191,7 @@
             iptr_type _epos = -1 ;
             if (!_mesh.find_edge(_enod, _epos))
                 continue ;
-            _mesh.connect_2(_epos, EDGE2_tag, _conn) ;
+            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
 
             if (_conn.count() != +2) continue ;
 
@@ -229,7 +231,7 @@
             iptr_type _epos = -1 ;
             if (!_mesh.find_edge(_enod, _epos))
                 continue ;
-            _mesh.connect_2(_epos, EDGE2_tag, _conn) ;
+            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
 
             if (_conn.count() != +2) continue ;
 
@@ -302,6 +304,7 @@
 
     /*--------------------- init. flip stack as ADJ(NSET) */
         conn_list _flip, _conn ;
+        conn_filt _hash ;
         for (auto _iter  = _nset.head();
                   _iter != _nset.tend();
                 ++_iter  )
@@ -310,7 +313,7 @@
             {
                 _conn.set_count(0);
                 _mesh.connect_2(
-                  &*_iter, POINT_tag, _conn) ;
+                  &*_iter, POINT_tag, _conn, _hash) ;
 
                 for (auto _cell  = _conn.head();
                           _cell != _conn.tend();
@@ -472,6 +475,7 @@
     /*--------------------- exhaustive, incremental flips */
         conn_list _next, _conn, _CONN;
         real_list _qold, _qnew ;
+        conn_filt _hash ;
         for ( ; !_flip.empty() ; )
         {
         for (auto _cell  = _flip.head();
@@ -488,7 +492,7 @@
                     _mark. _node,
                     _cell->_cell,
                     _okay, _conn, _CONN,
-                    _qold, _qnew,
+                    _qold, _qnew, _hash,
                (flip_kind)laguerre_flip) ;
 
                 if (_okay) _nflp += +1 ;
@@ -508,7 +512,7 @@
             //      _mark. _node,
             //      _cell->_cell,
             //      _okay, _conn, _CONN,
-            //      _qold, _qnew,
+            //      _qold, _qnew, _hash,
             // (flip_kind)laguerre_flip) ;
 
                 if (_okay) _nflp += +1 ;

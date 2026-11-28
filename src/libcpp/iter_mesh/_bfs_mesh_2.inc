@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 10 Jun., 2022
+     * Last updated: 29 Nov., 2026
      *
-     * Copyright 2013-2022
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -61,13 +61,14 @@
         iptr_type  _icel,
         iptr_type *_inod,
         mark_list &_seen,
-        conn_list &_conn
+        conn_list &_conn,
+        conn_filt &_hash
         )
     {
     /*------------------------- flip to match cell "sign" */
         _conn.set_count(0) ;
         _mesh.connect_2(
-            _inod, EDGE2_tag, _conn);
+            _inod, EDGE2_tag, _conn, _hash);
 
         if (_conn.count() != 2) return;
 
@@ -144,6 +145,7 @@
         )
     {
         conn_list  _conn;
+        conn_filt  _hash;
         for ( ; !_list.empty() ; )
         {
     /*------------------------- flip via BFS on cell adj. */
@@ -165,7 +167,7 @@
                     _cpos).node( _enod[ 1]) ;
 
                 flip_next( _mesh, _list,
-                    _cpos, _enod, _seen, _conn) ;
+                    _cpos, _enod, _seen, _conn, _hash) ;
             }
             }
             else
@@ -184,7 +186,7 @@
                     _cpos).node( _enod[ 1]) ;
 
                 flip_next( _mesh, _list,
-                    _cpos, _enod, _seen, _conn) ;
+                    _cpos, _enod, _seen, _conn, _hash) ;
             }
             }
         }

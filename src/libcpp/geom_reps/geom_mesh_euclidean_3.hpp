@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 25 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -905,6 +905,8 @@
             mesh_type::connector _eadj ;
         typename
             mesh_type::connector _fadj ;
+        typename 
+            mesh_type::conn_filt _hash ;
 
         typename
             mesh_type::connector _ebnd ;
@@ -938,7 +940,7 @@
             _fadj.set_count (0);
 
             this->_tria.connect_2(
-                _enum, EDGE2_tag, _fadj) ;
+               &_epos->node (0), EDGE2_tag, _fadj, _hash) ;
 
             edge_feat (
                &_epos->node (0),
@@ -989,10 +991,10 @@
             _fadj.set_count (0);
 
             this->_tria.connect_1(
-               &_npos->node (0), POINT_tag, _eadj) ;
+               &_npos->node (0), POINT_tag, _eadj, _hash) ;
 
             this->_tria.connect_2(
-               &_npos->node (0), POINT_tag, _fadj) ;
+               &_npos->node (0), POINT_tag, _fadj, _hash) ;
 
             _ebnd.set_count (0);
 

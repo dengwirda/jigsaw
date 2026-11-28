@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 28 Apr., 2020
+     * Last updated: 29 Nov., 2026
      *
-     * Copyright 2013-2020
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -145,6 +145,10 @@
     typedef containers::array_list  <
                 conn_pair,
                 pool_wrap           >   conn_list ;
+
+    typedef containers::hash_index  <
+                uint64_t ,
+                allocator           >   conn_filt ;
 
     public  :
 
@@ -531,21 +535,23 @@
     __inline_call void_type connect_1 (
         iptr_type const*_node ,
         char_type _kind ,
-        connector&_conn
+        connector&_conn,
+        conn_filt&_hash
         )
     {
         mesh::connect_1(
-       *this, _node, _kind, _conn, tria_cell()) ;
+       *this, _node, _kind, _conn, _hash, tria_cell()) ;
     }
 
     __inline_call void_type connect_1 (
         iptr_type _ipos ,
         char_type _kind ,
-        connector&_conn
+        connector&_conn,
+        conn_filt&_hash
         )
     {
         mesh::connect_1(
-       *this, _ipos, _kind, _conn, tria_cell()) ;
+       *this, _ipos, _kind, _conn, _hash, tria_cell()) ;
     }
 
     /*
@@ -557,21 +563,23 @@
     __inline_call void_type connect_2 (
         iptr_type const*_node ,
         char_type _kind ,
-        connector&_conn
+        connector&_conn,
+        conn_filt&_hash
         )
     {
         mesh::connect_2(
-       *this, _node, _kind, _conn, tria_cell()) ;
+       *this, _node, _kind, _conn, _hash, tria_cell()) ;
     }
 
     __inline_call void_type connect_2 (
         iptr_type _ipos ,
         char_type _kind ,
-        connector&_conn
+        connector&_conn,
+        conn_filt&_hash
         )
     {
         mesh::connect_2(
-       *this, _ipos, _kind, _conn, tria_cell()) ;
+       *this, _ipos, _kind, _conn, _hash, tria_cell()) ;
     }
 
     } ;

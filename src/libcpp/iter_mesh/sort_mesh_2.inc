@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 12 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda,
@@ -63,6 +63,7 @@
         conn_sets &_conn    // cached node spacing array
         )
     {
+        conn_filt _hash ;
         _conn._adj1.set_count( +0 ) ;
         _conn._idx1.set_count(
             _mesh.node().count() + 1,
@@ -95,13 +96,13 @@
             {
     /*-------------------- append adj. lists per node */
             _mesh.connect_1(
-            _npos, POINT_tag, _conn._adj1) ;
+            _npos, POINT_tag, _conn._adj1, _hash) ;
 
             _conn._idx1[_npos+1] =
                 _conn._adj1.count() ;
 
             _mesh.connect_2(
-            _npos, POINT_tag, _conn._adj2) ;
+            _npos, POINT_tag, _conn._adj2, _hash) ;
 
             _conn._idx2[_npos+1] =
                 _conn._adj2.count() ;

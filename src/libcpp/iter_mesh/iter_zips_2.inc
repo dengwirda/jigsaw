@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 22 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -324,6 +324,7 @@
         conn_list &_iadj ,  // space for adj. cells
         conn_list &_jadj ,  // space for adj. cells
         conn_list &_cset ,  // space for adj. cells
+        conn_filt &_hash ,  // adj. hash object
         fp32_list &_qsrc ,  // space for adj. costs
         fp32_list &_qdst ,  // space for adj. costs
         fp32_list &_qtmp ,  // space for adj. costs
@@ -388,7 +389,7 @@
             return ;
 
     /*--------------------------------- get adjacent face */
-        _mesh.connect_2(_edge, EDGE2_tag, _cset) ;
+        _mesh.connect_2(_edge, EDGE2_tag, _cset, _hash) ;
 
         if (_cset.count() != 2) return ;
 
@@ -543,13 +544,13 @@
 
     /*--------------------------------- get disjoint sets */
         _mesh.connect_2(_eptr->node(+0),
-            POINT_tag , _iset) ;
+            POINT_tag , _iset, _hash) ;
 
         _adj_sets(
             _mesh, _edat, 2, _iset, _iadj) ;
 
         _mesh.connect_2(_eptr->node(+1),
-            POINT_tag , _jset) ;
+            POINT_tag , _jset, _hash) ;
 
         _adj_sets(
             _mesh, _edat, 2, _jset, _jadj) ;
@@ -706,6 +707,7 @@
         conn_list &_jadj ,  // space for adj. cells
         conn_list &_kadj ,  // space for adj. cells
         conn_list &_cset ,  // space for adj. cells
+        conn_filt &_hash ,  // adj. hash object
         fp32_list &_qsrc ,  // space for adj. costs
         fp32_list &_qdst ,  // space for adj. costs
         fp32_list &_qtmp ,  // space for adj. costs
@@ -875,19 +877,19 @@
 
     /*--------------------------------- get disjoint sets */
         _mesh.connect_2(_fptr->node(+0),
-            POINT_tag , _iset) ;
+            POINT_tag , _iset, _hash) ;
 
         _adj_sets(
             _mesh, _fdat, 3, _iset, _iadj) ;
 
         _mesh.connect_2(_fptr->node(+1),
-            POINT_tag , _jset) ;
+            POINT_tag , _jset, _hash) ;
 
         _adj_sets(
             _mesh, _fdat, 3, _jset, _jadj) ;
 
         _mesh.connect_2(_fptr->node(+2),
-            POINT_tag , _kset) ;
+            POINT_tag , _kset, _hash) ;
 
         _adj_sets(
             _mesh, _fdat, 3, _kset, _kadj) ;

@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 25 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -161,6 +161,10 @@
     typedef containers::array_list  <
                 conn_pair,
                 pool_wrap           >   conn_list ;
+
+    typedef containers::hash_index  <
+                uint64_t ,
+                allocator           >   conn_filt ;
 
     public  :
 
@@ -654,21 +658,23 @@
     __inline_call void_type connect_1 (
         iptr_type const*_node ,
         char_type _kind ,
-        connector&_conn
+        connector&_conn,
+        conn_filt&_hash
         )
     {
         mesh::connect_1(
-       *this, _node, _kind, _conn, tria_cell()) ;
+       *this, _node, _kind, _conn, _hash, tria_cell()) ;
     }
 
     __inline_call void_type connect_1 (
         iptr_type _ipos ,
         char_type _kind ,
-        connector&_conn
+        connector&_conn,
+        conn_filt&_hash
         )
     {
         mesh::connect_1(
-       *this, _ipos, _kind, _conn, tria_cell()) ;
+       *this, _ipos, _kind, _conn, _hash, tria_cell()) ;
     }
 
     /*
@@ -680,29 +686,28 @@
     __inline_call void_type connect_2 (
         iptr_type const*_node ,
         char_type _kind ,
-        connector&_conn
+        connector&_conn,
+        conn_filt&_hash
         )
     {
         mesh::connect_2(
-       *this, _node, _kind, _conn, tria_cell()) ;
+       *this, _node, _kind, _conn, _hash, tria_cell()) ;
     }
 
     __inline_call void_type connect_2 (
         iptr_type _ipos ,
         char_type _kind ,
-        connector&_conn
+        connector&_conn,
+        conn_filt&_hash
         )
     {
         mesh::connect_2(
-       *this, _ipos, _kind, _conn, tria_cell()) ;
+       *this, _ipos, _kind, _conn, _hash, tria_cell()) ;
     }
 
     /*
     --------------------------------------------------------
      * CONNECT-3: form this-to-3-cell adj. list.
-    --------------------------------------------------------
-     * Clear the distinct face scratch and cell output
-     * lists before a fresh query.
     --------------------------------------------------------
      */
 
@@ -710,22 +715,24 @@
         iptr_type const*_node ,
         char_type _kind ,
         connector&_fset ,
-        connector&_cset
+        connector&_cset,
+        conn_filt&_hash
         )
     {
         mesh::connect_3(
-       *this, _node, _kind, _fset, _cset, tria_cell()) ;
+       *this, _node, _kind, _fset, _cset, _hash, tria_cell()) ;
     }
 
     __inline_call void_type connect_3 (
         iptr_type _ipos ,
         char_type _kind ,
         connector&_fset ,
-        connector&_cset
+        connector&_cset,
+        conn_filt&_hash
         )
     {
         mesh::connect_3(
-       *this, _ipos, _kind, _fset, _cset, tria_cell()) ;
+       *this, _ipos, _kind, _fset, _cset, _hash, tria_cell()) ;
     }
 
     } ;
