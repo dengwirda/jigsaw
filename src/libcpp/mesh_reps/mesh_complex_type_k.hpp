@@ -107,8 +107,8 @@
     containers::
     fixed_array<iptr_type, +1>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     containers::
     fixed_array<ndeg_type, +8>    _ndeg ;
@@ -139,11 +139,11 @@
         this->_ndeg[_tag_to_ndeg (_cell)] ;
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -177,11 +177,11 @@
         this->_ndeg[_tag_to_ndeg (_cell)] ;
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -219,8 +219,8 @@
     containers::
     fixed_array<iptr_type, +1>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     containers::
     fixed_array<ndeg_type, +8>    _ndeg ;
@@ -251,11 +251,11 @@
         this->_ndeg[_tag_to_ndeg (_cell)] ;
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -289,11 +289,11 @@
         this->_ndeg[_tag_to_ndeg (_cell)] ;
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -331,8 +331,8 @@
     containers::
     fixed_array<iptr_type, +1>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     containers::
     fixed_array<ndeg_type, +8>    _ndeg ;
@@ -363,11 +363,11 @@
         this->_ndeg[_tag_to_ndeg (_cell)] ;
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -401,11 +401,11 @@
         this->_ndeg[_tag_to_ndeg (_cell)] ;
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -435,8 +435,8 @@
     containers::
     fixed_array<iptr_type, +2>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     public  :
 /*---------------------------------------- "write" access */
@@ -446,11 +446,11 @@
     {   return this->_ndat [_ipos];
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -462,11 +462,11 @@
     {   return this->_ndat[_ipos];
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -555,8 +555,8 @@
     containers::
     fixed_array<iptr_type, +3>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     public  :
 /*---------------------------------------- "write" access */
@@ -566,11 +566,11 @@
     {   return this->_ndat [_ipos];
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -582,11 +582,11 @@
     {   return this->_ndat[_ipos];
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -745,8 +745,8 @@
     containers::
     fixed_array<iptr_type, +4>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     public  :
 /*---------------------------------------- "write" access */
@@ -756,11 +756,11 @@
     {   return this->_ndat [_ipos];
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -772,11 +772,11 @@
     {   return this->_ndat[_ipos];
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -948,8 +948,8 @@
     containers::
     fixed_array<iptr_type, +4>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     public  :
 /*---------------------------------------- "write" access */
@@ -959,11 +959,11 @@
     {   return this->_ndat [_ipos];
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -975,11 +975,11 @@
     {   return this->_ndat[_ipos];
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -1274,8 +1274,8 @@
     containers::
     fixed_array<iptr_type, +8>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     public  :
 /*---------------------------------------- "write" access */
@@ -1285,11 +1285,11 @@
     {   return this->_ndat [_ipos];
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -1301,11 +1301,11 @@
     {   return this->_ndat[_ipos];
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -1335,8 +1335,8 @@
     containers::
     fixed_array<iptr_type, +6>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     public  :
 /*---------------------------------------- "write" access */
@@ -1346,11 +1346,11 @@
     {   return this->_ndat [_ipos];
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -1362,11 +1362,11 @@
     {   return this->_ndat[_ipos];
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }
@@ -1396,8 +1396,8 @@
     containers::
     fixed_array<iptr_type, +5>    _ndat ;  // node indexing
 
-    char                          _mark ;
-    char                          _self ;
+    signed_char_type                     _mark ;
+    signed_char_type                     _self ;
 
     public  :
 /*---------------------------------------- "write" access */
@@ -1407,11 +1407,11 @@
     {   return this->_ndat [_ipos];
     }
 
-    __inline_call char           & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_mark ;
     }
-    __inline_call char           & self (
+    __inline_call signed_char_type      & self (
         )
     {   return this->_self ;
     }
@@ -1423,11 +1423,11 @@
     {   return this->_ndat[_ipos];
     }
 
-    __inline_call char      const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_mark ;
     }
-    __inline_call char      const& self (
+    __inline_call signed_char_type const& self (
         ) const
     {   return this->_self ;
     }

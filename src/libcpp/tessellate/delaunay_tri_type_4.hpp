@@ -80,7 +80,7 @@
     fixed_array<real_type, +4>    _pval ; // node coord
 
     containers::
-    fixed_array<char_type, +4>    _flag ; // kind, mark
+    fixed_array<signed_char_type, +4>  _flag ; // kind, mark
 
     iptr_type                     _next ;
 
@@ -94,7 +94,7 @@
         )
     {   return this->_next;
     }
-    __inline_call char_type      & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_flag [   +0];
     }
@@ -109,7 +109,7 @@
         ) const
     {   return this->_next;
     }
-    __inline_call char_type const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_flag [   +0];
     }
@@ -144,7 +144,7 @@
     fixed_array<real_type, +5>    _pval ; // node coord
 
     containers::
-    fixed_array<char_type, +4>    _flag ; // kind, mark
+    fixed_array<signed_char_type, +4>  _flag ; // kind, mark
 
     iptr_type                     _next ;
 
@@ -158,7 +158,7 @@
         )
     {   return this->_next;
     }
-    __inline_call char_type      & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_flag [   +0];
     }
@@ -173,7 +173,7 @@
         ) const
     {   return this->_next;
     }
-    __inline_call char_type const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_flag [   +0];
     }
@@ -213,7 +213,7 @@
     fixed_array<char_type, +5>    _fpos ;  // face adjacent
 
     containers::
-    fixed_array<char_type, +4>    _flag ;  // kind, mark
+    fixed_array<signed_char_type, +4>  _flag ;  // kind, mark
 
 /*---------------------------------------- "write" access */
     __inline_call iptr_type      & node (
@@ -231,7 +231,7 @@
         )
     {   return this->_fpos [_ipos];
     }
-    __inline_call char_type      & mark (
+    __inline_call signed_char_type      & mark (
         )
     {   return this->_flag [   +0];
     }
@@ -252,7 +252,7 @@
         ) const
     {   return this->_fpos [_ipos];
     }
-    __inline_call char_type const& mark (
+    __inline_call signed_char_type const& mark (
         ) const
     {   return this->_flag [   +0];
     }
