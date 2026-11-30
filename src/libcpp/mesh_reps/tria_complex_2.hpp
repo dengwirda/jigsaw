@@ -535,7 +535,7 @@
     __inline_call void_type connect_1 (
         iptr_type const*_node ,
         char_type _kind ,
-        connector&_conn,
+        connector&_conn ,
         conn_filt&_hash
         )
     {
@@ -546,7 +546,7 @@
     __inline_call void_type connect_1 (
         iptr_type _ipos ,
         char_type _kind ,
-        connector&_conn,
+        connector&_conn ,
         conn_filt&_hash
         )
     {
@@ -563,7 +563,7 @@
     __inline_call void_type connect_2 (
         iptr_type const*_node ,
         char_type _kind ,
-        connector&_conn,
+        connector&_conn ,
         conn_filt&_hash
         )
     {
@@ -574,7 +574,7 @@
     __inline_call void_type connect_2 (
         iptr_type _ipos ,
         char_type _kind ,
-        connector&_conn,
+        connector&_conn ,
         conn_filt&_hash
         )
     {
