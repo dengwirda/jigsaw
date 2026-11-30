@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 11 Jun., 2022
+     * Last updated: 29 Nov., 2026
      *
-     * Copyright 2013-2022
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -65,6 +65,7 @@
         conn_list &_next ,  // space for adj. lists
         real_list &_qold ,  // list of old adj. costs
         real_list &_qnew ,  // list of new adj. costs
+        conn_filt &_hash ,
         flip_kind  _kind
         )
     {
@@ -83,8 +84,10 @@
 
             _conn.set_count(0) ;
             _next.set_count(0) ;
-            _mesh.connect_2(
-               &_enod[0], EDGE2_tag, _conn) ;
+            iptr_type _epos = -1 ;
+            if (!_mesh.find_edge(_enod, _epos))
+                continue ;
+            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
 
             if (_conn.count() != +2) continue ;
 
@@ -92,7 +95,7 @@
                 _conn[1]._kind==TRIA3_tag )
             {
                 flip_t2t2( _geom, _mesh, _nmrk, _enod,
-                    _conn, _next, _flip,
+                    _epos, _conn, _next, _flip,
                     _qold, _qnew, _kind)  ;
 
                 if (_flip) return ;
@@ -100,7 +103,7 @@
             else
             {
             //  flip_t1q1( _geom, _mesh, _nmrk, _enod,
-            //      _conn, _next, _flip,
+            //      _epos, _conn, _next, _flip,
             //      _qold, _qnew, _kind)  ;
 
                 if (_flip) return ;
@@ -121,8 +124,10 @@
 
             _conn.set_count(0) ;
             _next.set_count(0) ;
-            _mesh.connect_2(
-               &_enod[0], EDGE2_tag, _conn) ;
+            iptr_type _epos = -1 ;
+            if (!_mesh.find_edge(_enod, _epos))
+                continue ;
+            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
 
             if (_conn.count() != +2) continue ;
 
@@ -130,7 +135,7 @@
                 _conn[1]._kind==TRIA3_tag )
             {
                 flip_t2t2( _geom, _mesh, _nmrk, _enod,
-                    _conn, _next, _flip,
+                    _epos, _conn, _next, _flip,
                     _qold, _qnew, _kind)  ;
 
                 if (_flip) return ;
@@ -138,7 +143,7 @@
             else
             {
             //  flip_t1q1( _geom, _mesh, _nmrk, _enod,
-            //      _conn, _next, _flip,
+            //      _epos, _conn, _next, _flip,
             //      _qold, _qnew, _kind)  ;
 
                 if (_flip) return ;
@@ -164,6 +169,7 @@
         conn_list &_next ,  // space for adj. lists
         real_list/*_qold*/ ,// list of old adj. costs
         real_list/*_qnew*/ ,// list of new adj. costs
+        conn_filt &_hash ,
         flip_kind/*_kind*/
         )
     {
@@ -182,24 +188,26 @@
 
             _conn.set_count(0) ;
             _next.set_count(0) ;
-            _mesh.connect_2(
-               &_enod[0], EDGE2_tag, _conn) ;
+            iptr_type _epos = -1 ;
+            if (!_mesh.find_edge(_enod, _epos))
+                continue ;
+            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
 
             if (_conn.count() != +2) continue ;
 
             if (_conn[0]._kind==QUAD4_tag &&
                 _conn[1]._kind==QUAD4_tag )
             {
-            //  flip_q2q2( _geom, _mesh, _enod, _nmrk,
-            //      _conn, _next, _flip,
+            //  flip_q2q2( _geom, _mesh, _nmrk, _enod,
+            //      _epos, _conn, _next, _flip,
             //      _qold, _qnew, _kind)  ;
 
                 if (_flip) return ;
             }
             else
             {
-            //  flip_t1q1( _geom, _mesh, _enod, _nmrk,
-            //      _conn, _next, _flip,
+            //  flip_t1q1( _geom, _mesh, _nmrk, _enod,
+            //      _epos, _conn, _next, _flip,
             //      _qold, _qnew, _kind)  ;
 
                 if (_flip) return ;
@@ -220,24 +228,26 @@
 
             _conn.set_count(0) ;
             _next.set_count(0) ;
-            _mesh.connect_2(
-               &_enod[0], EDGE2_tag, _conn) ;
+            iptr_type _epos = -1 ;
+            if (!_mesh.find_edge(_enod, _epos))
+                continue ;
+            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
 
             if (_conn.count() != +2) continue ;
 
             if (_conn[0]._kind==QUAD4_tag &&
                 _conn[1]._kind==QUAD4_tag )
             {
-            //  flip_q2q2( _geom, _mesh, _enod, _nmrk,
-            //      _conn, _next, _flip,
+            //  flip_q2q2( _geom, _mesh, _nmrk, _enod,
+            //      _epos, _conn, _next, _flip,
             //      _qold, _qnew, _kind)  ;
 
                 if (_flip) return ;
             }
             else
             {
-            //  flip_t1q1( _geom, _mesh, _enod, _nmrk,
-            //      _conn, _next, _flip,
+            //  flip_t1q1( _geom, _mesh, _nmrk, _enod,
+            //      _epos, _conn, _next, _flip,
             //      _qold, _qnew, _kind)  ;
 
                 if (_flip) return ;
@@ -294,6 +304,7 @@
 
     /*--------------------- init. flip stack as ADJ(NSET) */
         conn_list _flip, _conn ;
+        conn_filt _hash ;
         for (auto _iter  = _nset.head();
                   _iter != _nset.tend();
                 ++_iter  )
@@ -302,7 +313,7 @@
             {
                 _conn.set_count(0);
                 _mesh.connect_2(
-                  &*_iter, POINT_tag, _conn) ;
+                  &*_iter, POINT_tag, _conn, _hash) ;
 
                 for (auto _cell  = _conn.head();
                           _cell != _conn.tend();
@@ -464,6 +475,7 @@
     /*--------------------- exhaustive, incremental flips */
         conn_list _next, _conn, _CONN;
         real_list _qold, _qnew ;
+        conn_filt _hash ;
         for ( ; !_flip.empty() ; )
         {
         for (auto _cell  = _flip.head();
@@ -480,7 +492,7 @@
                     _mark. _node,
                     _cell->_cell,
                     _okay, _conn, _CONN,
-                    _qold, _qnew,
+                    _qold, _qnew, _hash,
                (flip_kind)laguerre_flip) ;
 
                 if (_okay) _nflp += +1 ;
@@ -500,7 +512,7 @@
             //      _mark. _node,
             //      _cell->_cell,
             //      _okay, _conn, _CONN,
-            //      _qold, _qnew,
+            //      _qold, _qnew, _hash,
             // (flip_kind)laguerre_flip) ;
 
                 if (_okay) _nflp += +1 ;

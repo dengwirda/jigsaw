@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 08 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -453,6 +453,8 @@
     {
         typename
             mesh_type::connector _eadj ;
+        typename
+            mesh_type::conn_filt _hash ;
 
     /*---------------------------------- find sharp feat. */
         for (auto _iter  =
@@ -471,7 +473,7 @@
             _eadj.set_count (0);
 
             this->_mesh.connect_1(
-               &_iter->node (0), POINT_tag, _eadj) ;
+               &_iter->node (0), POINT_tag, _eadj, _hash) ;
 
             node_feat (
                &_iter->node (0),

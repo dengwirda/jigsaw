@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 04 Aug., 2025
+     * Last updated: 29 Nov., 2026
      *
-     * Copyright 2013-2025
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -70,6 +70,7 @@
         conn_list &_cnew ,  // space for adj. cells
         conn_list &_iset ,  // space for adj. cells
         conn_list &_jset ,  // space for adj. cells
+        conn_filt &_hash ,  // adj. hash object
         fp32_list &_qsrc ,  // space for adj. costs
         fp32_list &_qdst ,  // space for adj. costs
         fp32_list &_qtmp ,  // space for adj. costs
@@ -120,7 +121,7 @@
             0, containers::loose_alloc);
 
         _mesh.connect_2(
-            _enum, EDGE2_tag, _cset) ;
+            _enum, EDGE2_tag, _cset, _hash) ;
 
         _okay = false ;
 

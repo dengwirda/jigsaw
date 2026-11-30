@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 08 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -151,6 +151,7 @@
         conn_list _conn , _cset;
         conn_list _iset , _jset, _kset ;
         fp32_list _qold , _qnew, _qtmp ;
+        conn_filt _hash ;
 
     //  assemble list of faces attached to "recent" nodes
 
@@ -304,7 +305,7 @@
                     _kern, _move, _nnew,
                     _iset, _jset, _kset,
                     _iadj, _jadj, 
-                    _kadj, _cset, 
+                    _kadj, _cset, _hash,
                     _qold, _qnew, _qtmp, 
                     _QLIM, _QMOV, _tcpu) ;
 
@@ -415,6 +416,7 @@
         conn_list _aset , _bset, _cset ;
         conn_list _conn , _iset, _jset ;
         fp32_list _qold , _qnew, _qtmp ;
+        conn_filt _hash ;
 
     //  assemble list of edges attached to "recent" nodes
 
@@ -507,7 +509,7 @@
                     _imrk, _eadj,
                     _kern, _move, _nnew,
                     _iset, _jset,
-                    _aset, _bset,
+                    _aset, _bset, _hash,
                     _qold, _qnew, _qtmp, 
                     _QLIM, _QMOV, _tcpu) ;
 
@@ -560,7 +562,8 @@
                     _imrk, _eadj,
                     _kern, _move, _nnew,
                     _iset, _jset,
-                    _aset, _bset, _cset,
+                    _aset, _bset, 
+                    _cset, _hash,
                     _qold, _qnew, _qtmp, 
                     _QLIM, _QMOV, _tcpu) ;
 
