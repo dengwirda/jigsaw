@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 29 Nov., 2026
+     * Last updated: 30 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda,
@@ -605,7 +605,7 @@
                 size_t     _nloc;
                 flip_mesh( _geom, _mesh , _hfun ,
                     _conn, _nset, _mark ,
-                +3 * _iter - 2  , _nloc , _tcpu);
+                +3 * _iter - 2  , _nloc , _opts , _tcpu) ;
 
                 _nflp +=   _nloc;
             }
@@ -676,7 +676,7 @@
                 size_t     _nloc;
                 flip_mesh( _geom, _mesh , _hfun ,
                     _conn, _nset, _mark ,
-                +3 * _iter - 1  , _nloc , _tcpu);
+                +3 * _iter - 1  , _nloc , _opts , _tcpu) ;
 
                 _nflp +=   _nloc;
             }
@@ -735,7 +735,7 @@
                 size_t     _nloc;
                 flip_mesh( _geom, _mesh , _hfun ,
                     _nset, _mark,
-                +3 * _iter - 0  , _nloc , _tcpu);
+                +3 * _iter - 0  , _nloc , _opts , _tcpu) ;
 
                 _nflp +=   _nloc;
             }

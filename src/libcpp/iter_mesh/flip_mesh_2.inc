@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 29 Nov., 2026
+     * Last updated: 30 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -50,210 +50,75 @@
 
     /*
     --------------------------------------------------------
-     * FLIP-TRI3: "flip" mesh topology.
+     * FLIP-TRI3: assess a face, then select a flip.
     --------------------------------------------------------
      */
 
+    struct flip_data
+    {
+        iptr_type _itri = -1 ;
+        iptr_type _jtri = -1 ;
+        iptr_type _node[4] = {} ;
+    } ;
+
     __static_call
-    __inline_call void_type flip_tri3 (
-        geom_type &_geom ,  // geometry object
-        mesh_type &_mesh ,  // mesh object
-        iptr_list &_nmrk ,  // sets of node/cell flags
-        iptr_type  _cell ,  // cell to flip
-        bool_type &_flip ,  // true if flip
-        conn_list &_conn ,  // space for adj. lists
-        conn_list &_next ,  // space for adj. lists
-        real_list &_qold ,  // list of old adj. costs
-        real_list &_qnew ,  // list of new adj. costs
+    __inline_call bool_type assess_flip_tri3 (
+        geom_type &_geom ,
+        mesh_type &_mesh ,
+        iptr_list &_nmrk ,
+        iptr_type  _cell ,
+        iptr_type  _edge ,
+        conn_list &_conn ,
+        conn_filt &_hash ,
+        flip_kind  _kind ,
+        flip_data &_data
+        )
+    {
+        iptr_type _enod[3] ;
+        mesh_type::tri3_type::
+            face_node (_enod, _edge, +2, +1) ;
+        auto const&_tri3 = _mesh.tri3(_cell) ;
+        _enod[0] = _tri3.node(_enod[0]) ;
+        _enod[1] = _tri3.node(_enod[1]) ;
+
+        iptr_type _epos = -1 ;
+        if(!_mesh.find_edge(_enod, _epos)) 
+            return false ;
+
+        _conn.set_count(0) ;
+        _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
+        if (_conn.count() != +2 ||
+            _conn[0]._kind != TRIA3_tag ||
+            _conn[1]._kind != TRIA3_tag ) 
+            return false ;
+
+        return assess_flip_t2t2(_geom, _mesh, _nmrk, 
+                                _enod, _epos, _conn, 
+                                _kind, _data) ;
+    }
+
+    __static_call
+    __inline_call flip_data select_flip_tri3 (
+        geom_type &_geom ,
+        mesh_type &_mesh ,
+        iptr_list &_nmrk ,
+        iptr_type  _cell ,
+        iptr_type  _edge ,
+        conn_list &_conn ,
         conn_filt &_hash ,
         flip_kind  _kind
         )
     {
-        auto _coin = (std::rand() % 3) + 1  ;
-        for (auto _enum = _coin; _enum-- > 0; )
+        flip_data _data ;
+        for (auto _eloc = 0 ; _eloc != +3 ; ++_eloc)
         {
-            _flip = false ;
-    /*----------------------------- flip cells about edge */
-            iptr_type _enod[3] ;
-            mesh_type::tri3_type::
-            face_node(_enod, _enum, +2, +1) ;
-            _enod[ 0] = _mesh.tri3(
-                _cell).node( _enod[ 0]) ;
-            _enod[ 1] = _mesh.tri3(
-                _cell).node( _enod[ 1]) ;
-
-            _conn.set_count(0) ;
-            _next.set_count(0) ;
-            iptr_type _epos = -1 ;
-            if (!_mesh.find_edge(_enod, _epos))
-                continue ;
-            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
-
-            if (_conn.count() != +2) continue ;
-
-            if (_conn[0]._kind==TRIA3_tag &&
-                _conn[1]._kind==TRIA3_tag )
-            {
-                flip_t2t2( _geom, _mesh, _nmrk, _enod,
-                    _epos, _conn, _next, _flip,
-                    _qold, _qnew, _kind)  ;
-
-                if (_flip) return ;
-            }
-            else
-            {
-            //  flip_t1q1( _geom, _mesh, _nmrk, _enod,
-            //      _epos, _conn, _next, _flip,
-            //      _qold, _qnew, _kind)  ;
-
-                if (_flip) return ;
-            }
+            if(assess_flip_tri3(_geom, _mesh, _nmrk, 
+                                _cell, _edge, _conn, 
+                                _hash, _kind, _data)) 
+                break;
+            _edge = (_edge + 2) % 3 ;
         }
-
-        for (auto _enum = 3; _enum-- > _coin; )
-        {
-            _flip = false ;
-    /*----------------------------- flip cells about edge */
-            iptr_type _enod[3] ;
-            mesh_type::tri3_type::
-            face_node(_enod, _enum, +2, +1) ;
-            _enod[ 0] = _mesh.tri3(
-                _cell).node( _enod[ 0]) ;
-            _enod[ 1] = _mesh.tri3(
-                _cell).node( _enod[ 1]) ;
-
-            _conn.set_count(0) ;
-            _next.set_count(0) ;
-            iptr_type _epos = -1 ;
-            if (!_mesh.find_edge(_enod, _epos))
-                continue ;
-            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
-
-            if (_conn.count() != +2) continue ;
-
-            if (_conn[0]._kind==TRIA3_tag &&
-                _conn[1]._kind==TRIA3_tag )
-            {
-                flip_t2t2( _geom, _mesh, _nmrk, _enod,
-                    _epos, _conn, _next, _flip,
-                    _qold, _qnew, _kind)  ;
-
-                if (_flip) return ;
-            }
-            else
-            {
-            //  flip_t1q1( _geom, _mesh, _nmrk, _enod,
-            //      _epos, _conn, _next, _flip,
-            //      _qold, _qnew, _kind)  ;
-
-                if (_flip) return ;
-            }
-        }
-
-    }
-
-    /*
-    --------------------------------------------------------
-     * FLIP-QUAD: "flip" mesh topology.
-    --------------------------------------------------------
-     */
-
-    __static_call
-    __inline_call void_type flip_quad (
-        geom_type/*_geom*/ ,// geometry object
-        mesh_type &_mesh ,  // mesh object
-        iptr_list/*_nmrk*/ ,// sets of node/cell flags
-        iptr_type  _cell ,  // cell to flip
-        bool_type &_flip ,  // true if flip
-        conn_list &_conn ,  // space for adj. lists
-        conn_list &_next ,  // space for adj. lists
-        real_list/*_qold*/ ,// list of old adj. costs
-        real_list/*_qnew*/ ,// list of new adj. costs
-        conn_filt &_hash ,
-        flip_kind/*_kind*/
-        )
-    {
-        auto _coin = (std::rand() % 4) + 1  ;
-        for (auto _enum = _coin; _enum-- > 0; )
-        {
-            _flip = false ;
-    /*----------------------------- flip cells about edge */
-            iptr_type _enod[4] ;
-            mesh_type::quad_type::
-            face_node(_enod, _enum, +2, +1) ;
-            _enod[ 0] = _mesh.quad(
-                _cell).node( _enod[ 0]) ;
-            _enod[ 1] = _mesh.quad(
-                _cell).node( _enod[ 1]) ;
-
-            _conn.set_count(0) ;
-            _next.set_count(0) ;
-            iptr_type _epos = -1 ;
-            if (!_mesh.find_edge(_enod, _epos))
-                continue ;
-            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
-
-            if (_conn.count() != +2) continue ;
-
-            if (_conn[0]._kind==QUAD4_tag &&
-                _conn[1]._kind==QUAD4_tag )
-            {
-            //  flip_q2q2( _geom, _mesh, _nmrk, _enod,
-            //      _epos, _conn, _next, _flip,
-            //      _qold, _qnew, _kind)  ;
-
-                if (_flip) return ;
-            }
-            else
-            {
-            //  flip_t1q1( _geom, _mesh, _nmrk, _enod,
-            //      _epos, _conn, _next, _flip,
-            //      _qold, _qnew, _kind)  ;
-
-                if (_flip) return ;
-            }
-        }
-
-        for (auto _enum = 4; _enum-- > _coin; )
-        {
-            _flip = false ;
-    /*----------------------------- flip cells about edge */
-            iptr_type _enod[4] ;
-            mesh_type::quad_type::
-            face_node(_enod, _enum, +2, +1) ;
-            _enod[ 0] = _mesh.quad(
-                _cell).node( _enod[ 0]) ;
-            _enod[ 1] = _mesh.quad(
-                _cell).node( _enod[ 1]) ;
-
-            _conn.set_count(0) ;
-            _next.set_count(0) ;
-            iptr_type _epos = -1 ;
-            if (!_mesh.find_edge(_enod, _epos))
-                continue ;
-            _mesh.connect_2(_epos, EDGE2_tag, _conn, _hash) ;
-
-            if (_conn.count() != +2) continue ;
-
-            if (_conn[0]._kind==QUAD4_tag &&
-                _conn[1]._kind==QUAD4_tag )
-            {
-            //  flip_q2q2( _geom, _mesh, _nmrk, _enod,
-            //      _epos, _conn, _next, _flip,
-            //      _qold, _qnew, _kind)  ;
-
-                if (_flip) return ;
-            }
-            else
-            {
-            //  flip_t1q1( _geom, _mesh, _nmrk, _enod,
-            //      _epos, _conn, _next, _flip,
-            //      _qold, _qnew, _kind)  ;
-
-                if (_flip) return ;
-            }
-        }
-
+        return (  _data ) ;
     }
 
     /*
@@ -273,6 +138,7 @@
         mark_list &_mark ,  // sets of node/cell flags
         iptr_type  _imrk ,  // outer iteration marker
         size_t    &_nflp ,  // number of successful flips
+        iter_opts &_opts ,  // user options
         iter_stat &_tcpu    // CPU timers/info
         )
     {
@@ -344,12 +210,12 @@
 
     #   ifdef  __use_timers
         _ttoc = _time.now() ;
-        _tcpu._init_flip
-            += _tcpu.time_span (_ttic, _ttoc) ;
+        _tcpu._init_flip 
+                += _tcpu.time_span(_ttic, _ttoc) ;
     #   endif//__use_timers
 
-        flip_core(_geom, _mesh, _hfun, _flip, _mark,
-            _nflp,_tcpu) ;
+        flip_core( _geom, _mesh, _hfun, _flip, _mark, 
+            _nflp, _opts, _tcpu) ;
 
     #   undef   MARKQUAD
     #   undef   MARKTRI3
@@ -365,6 +231,7 @@
         mark_list &_mark ,  // sets of node/cell flags
         iptr_type  _imrk ,  // outer iteration marker
         size_t    &_nflp ,  // number of successful flips
+        iter_opts &_opts ,  // user options
         iter_stat &_tcpu    // CPU timers/info
         )
     {
@@ -433,12 +300,12 @@
 
     #   ifdef  __use_timers
         _ttoc = _time.now() ;
-        _tcpu._init_flip
-            += _tcpu.time_span (_ttic, _ttoc) ;
+        _tcpu._init_flip 
+                += _tcpu.time_span(_ttic, _ttoc) ;
     #   endif//__use_timers
 
-        flip_core(_geom, _mesh, _hfun, _flip, _mark,
-            _nflp,_tcpu) ;
+        flip_core( _geom, _mesh, _hfun, _flip, _mark, 
+            _nflp, _opts, _tcpu) ;
 
     #   undef   MARKQUAD
     #   undef   MARKTRI3
@@ -452,6 +319,7 @@
         conn_list &_flip ,  // list of cells to flip
         mark_list &_mark ,  // sets of node/cell flags
         size_t    &_nflp ,  // number of successful flips
+        iter_opts &_opts ,  // user options
         iter_stat &_tcpu    // CPU timers/info
         )
     {
@@ -467,62 +335,174 @@
     #   endif//__use_timers
 
         __unreferenced(_hfun) ;
+        __unreferenced(_opts) ;
 
     #   ifdef  __use_timers
         _ttic = _time.now() ;
     #   endif//__use_timers
 
     /*--------------------- exhaustive, incremental flips */
-        conn_list _next, _conn, _CONN;
-        real_list _qold, _qnew ;
-        conn_filt _hash ;
+        conn_list _next;
+        containers::array<flip_data> _pool ;
+        uint_list _stencil, _markers;
+        size_t _epoch = 0, _pass = 0;
+
+        size_t constexpr _min_batch = 1024 ;
+        size_t constexpr _max_batch =16384 ;
+
+        size_t _ncpu = _opts.nprt() ;
+    #   ifdef __use_openmp
+        bool_type _parallel = _opts.nprt() > +1 ;
+    #   else
+        bool_type constexpr _parallel = false ;
+    #   endif
+
+        auto _enqueue = [&](iptr_type _cell)
+        {            
+            if (_markers[_cell] == _pass) 
+                return ;
+            else
+                _markers[_cell]  = _pass;
+
+            _next.push_tail(typename
+                conn_list::data_type(_cell, TRIA3_tag)) ;
+        } ;
+
+        _markers.set_count(_mesh.tri3().count(),
+            containers::loose_alloc, size_t(0)) ;
+
+        _stencil.set_count(_mesh.node().count(),
+            containers::loose_alloc, size_t(0)) ;
+
         for ( ; !_flip.empty() ; )
         {
-        for (auto _cell  = _flip.head();
-                  _cell != _flip.tend();
-                ++_cell  )
-        {
-            if (_cell->_kind == TRIA3_tag)
-            {
-            if (  _mesh.
-                tri3(_cell->_cell).mark() >= +0)
-            {
-                bool_type  _okay = false ;
-                flip_tri3( _geom, _mesh,
-                    _mark. _node,
-                    _cell->_cell,
-                    _okay, _conn, _CONN,
-                    _qold, _qnew, _hash,
-               (flip_kind)laguerre_flip) ;
+            _pass += 1;
 
-                if (_okay) _nflp += +1 ;
-
-                _next.push_tail(
-                    _CONN.head(), _CONN.tend());
-            }
-            }
-            else
-            if (_cell->_kind == QUAD4_tag)
+            size_t _head = 0, _size = _flip.count() ;
+            for (; _head != _size; )
             {
-            if (  _mesh.
-                quad(_cell->_cell).mark() >= +0)
-            {
-                bool_type  _okay = false ;
-            //  flip_quad( _geom, _mesh,
-            //      _mark. _node,
-            //      _cell->_cell,
-            //      _okay, _conn, _CONN,
-            //      _qold, _qnew, _hash,
-            // (flip_kind)laguerre_flip) ;
+                auto const _left = _size - _head ;
+                auto const _scan = 
+                        std::min (_left, _max_batch);
 
-                if (_okay) _nflp += +1 ;
+                bool_type const _threaded =  
+                    _parallel && _scan >=_min_batch ;
 
-                _next.push_tail(
-                    _CONN.head(), _CONN.tend());
+                _epoch += +1 ;
+
+    #           ifdef __use_openmp
+                if (_threaded)
+                {
+    /*--------------------- get flip candidates, parallel */
+                _pool.set_count(_scan,
+                    containers::loose_alloc, flip_data());
+
+    #           pragma omp parallel num_threads(_ncpu) \
+                    default(none) \
+                    shared(_geom, _mesh, _mark, _pool, \
+                           _flip, _head, _scan)
+                {
+                    conn_list _conn;
+                    conn_filt _hash;
+    #               pragma omp for schedule(static)
+                    for(auto _ss = 0u; _ss < _scan; ++_ss)
+                    {
+                        auto&_cell = _flip[_head+_ss] ;
+                        auto&_t2t2 = _pool[_ss];
+                        _pool[_ss] =  flip_data();
+
+                        auto _cpos = _cell._cell ;
+                        auto _epos = _cell._cell % +3 ;
+
+                        if (_cell._kind != TRIA3_tag ||
+                            _mesh.tri3(_cpos).mark() < +0)
+                            continue ;
+
+                        _t2t2 = select_flip_tri3(_geom,
+                            _mesh, _mark. _node, 
+                            _cpos, _epos, _conn, _hash,
+                             laguerre_flip) ;
+                    }
+                }
+                }
+                else
+    #           endif
+                {
+    /*--------------------- get flip candidates, nothread */
+                _pool.set_count(_scan,
+                    containers::loose_alloc, flip_data());
+                {
+                    conn_list _conn;
+                    conn_filt _hash;
+                    for(auto _ss = 0u; _ss < _scan; ++_ss)
+                    {
+                        auto&_cell = _flip[_head+_ss] ;
+                        auto&_t2t2 = _pool[_ss];
+                        _pool[_ss] =  flip_data();
+
+                        auto _cpos = _cell._cell ;
+                        auto _epos = _cell._cell % +3 ;
+
+                        if (_cell._kind != TRIA3_tag ||
+                            _mesh.tri3(_cpos).mark() < +0)
+                            continue ;
+
+                        _t2t2 = select_flip_tri3(_geom,
+                            _mesh, _mark. _node, 
+                            _cpos, _epos, _conn, _hash,
+                             laguerre_flip) ;
+                    }
+                }
+                }
+
+                {
+    /*--------------------- put flip candidates & requeue */
+                conn_list _conn;
+                for(auto _ss = 0u; _ss < _scan; ++_ss)
+                {
+                    auto&_cell = _flip[_head + _ss];
+                    auto&_t2t2 = _pool[_ss];
+
+                    auto _cpos = _cell._cell ;
+
+                    if (_cell._kind == TRIA3_tag)
+                    {
+                        _conn.clear() ;
+                        if (_mesh.tri3(_cpos).mark() < +0)
+                            continue;
+
+                        if (_t2t2._itri < 0) continue;
+                        if (_t2t2._jtri < 0) continue;
+
+                        auto _requeue = false;
+                        for (auto _ii : _t2t2._node)
+                            if (_stencil[_ii] == _epoch)
+                                _requeue = true;
+
+                        if (_requeue)
+                        {
+                            _enqueue(_t2t2._itri) ;
+                            _enqueue(_t2t2._jtri) ;
+                            continue;
+                        }
+                        for (auto _ii : _t2t2._node)
+                            _stencil[_ii] = _epoch ;
+
+                        fulfil_flip_t2t2(_mesh, _t2t2, _conn) ;
+
+                        _nflp += +1 ;
+
+                        for (auto _near  = _conn.head(); 
+                                  _near != _conn.tend(); 
+                                ++_near  )
+                            _enqueue(_near->_cell) ;
+                    }
+                }
+                }
+
+                _head += _scan ;
             }
-            }
-        }
-            _flip = std::move (_next) ;
+            _flip = std::move(_next) ;
         }
 
     #   ifdef  __use_timers
@@ -530,6 +510,5 @@
         _tcpu._core_flip += _tcpu.time_span(_ttic, _ttoc) ;
     #   endif//__use_timers
     }
-
 
 

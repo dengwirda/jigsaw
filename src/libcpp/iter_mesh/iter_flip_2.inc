@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 25 Nov., 2026
+     * Last updated: 30 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -296,31 +296,22 @@
     --------------------------------------------------------
      */
 
-  //__static_call
-  //__normal_call void_type flip_t1q1 (
-
-  //__static_call
-  //__normal_call void_type flip_q2q2 (
-
     __static_call
-    __normal_call void_type flip_t2t2 (
+    __normal_call bool_type assess_flip_t2t2 (
         geom_type &_geom ,
         mesh_type &_mesh ,
         iptr_list &_nmrk ,
-        iptr_type *_enod ,
+        iptr_type const *_enod ,
         iptr_type  _epos ,
-        conn_list &_conn ,
-        conn_list &_next ,
-        bool_type &_flip ,
-        real_list &_qold ,
-        real_list &_qnew ,
-        flip_kind  _kind
+        conn_list const &_conn ,
+        flip_kind  _kind ,
+        flip_data &_data
         )
     {
          auto _eptr =
         _mesh. edge().head() + _epos;
 
-        if (_eptr->self() > 0) return ;
+        if (_eptr->self() > 0) return false ;
 
          auto _itri = _conn[0]._cell;
          auto _jtri = _conn[1]._cell;
@@ -331,13 +322,9 @@
         _mesh. tri3().head() + _jtri;
 
         if (_iptr->itag () !=
-            _jptr->itag () )   return ;
+            _jptr->itag () )   return false ;
 
     /*----------------------------- extract cell indexing */
-        __unreferenced( _geom ) ;
-        __unreferenced( _qold ) ;
-        __unreferenced( _qnew ) ;
-
         iptr_type _inod [3] ;
         iptr_type _jnod [3] ;
         for(auto _inum = 3; _inum-- != 0; )
@@ -380,14 +367,14 @@
         {
         if(!need_flip_laguerre (
                 _geom, _mesh ,
-                _inod, _jnod)) return ;
+                _inod, _jnod)) return false ;
         }
         else
         if ( _kind == delaunay_flip )
         {
         if(!need_flip_delaunay (
                 _geom, _mesh ,
-                _inod, _jnod)) return ;
+                _inod, _jnod)) return false ;
         }
         else
         if ( _kind == topology_flip )
@@ -395,7 +382,7 @@
         if(!need_flip_topology (
                 _geom, _mesh ,
                 _nmrk, _enod ,
-                _inod, _jnod)) return ;
+                _inod, _jnod)) return false ;
         }
 
     /*----------------------------- break if cells tangle */
@@ -416,35 +403,45 @@
         real_type _sign =
         geometry::dot_3d (_ivec, _jvec) ;
 
-        if (_sign <= (real_type)+0.) return ;
+        if (_sign <= (real_type)+0.) return false ;
 
-    /*----------------------------- update local topology */
-        _mesh._pop_tri3(_itri) ;
-        _mesh._pop_tri3(_jtri) ;
+        _data._itri = _itri ;
+        _data._jtri = _jtri ;
+        _data._node[0] = _inod[0] ;
+        _data._node[1] = _jnod[0] ;
+        _data._node[2] = _inod[2] ;
+        _data._node[3] = _jnod[2] ;
+        return true;
+    }
 
-        _flip = true  ;
+    __static_call
+    __normal_call void_type fulfil_flip_t2t2 (
+        mesh_type &_mesh ,
+        flip_data const &_data ,
+        conn_list &_next
+        )
+    {
+        auto _tag = _mesh.tri3(_data._itri).itag() ;
+        _mesh._pop_tri3(_data._itri) ;
+        _mesh._pop_tri3(_data._jtri) ;
 
         typename mesh_type::tri3_type _tdat ;
-        _tdat.node(0) = _inod[0] ;
-        _tdat.node(1) = _jnod[2] ;
-        _tdat.node(2) = _inod[2] ;
-
-        _tdat.itag () = _iptr->itag() ;
+        _tdat.node(0) = _data._node[0] ;
+        _tdat.node(1) = _data._node[3] ;
+        _tdat.node(2) = _data._node[2] ;
+        _tdat.itag () = _tag ;
 
         _next.push_tail(typename
             conn_list::data_type(
         _mesh.push_tri3(_tdat), TRIA3_tag)) ;
 
-        _tdat.node(0) = _jnod[0] ;
-        _tdat.node(1) = _inod[2] ;
-        _tdat.node(2) = _jnod[2] ;
-
-        _tdat.itag () = _jptr->itag() ;
+        _tdat.node(0) = _data._node[1] ;
+        _tdat.node(1) = _data._node[2] ;
+        _tdat.node(2) = _data._node[3] ;
 
         _next.push_tail(typename
             conn_list::data_type(
         _mesh.push_tri3(_tdat), TRIA3_tag)) ;
     }
-
 
 
