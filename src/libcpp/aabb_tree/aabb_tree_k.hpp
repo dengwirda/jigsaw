@@ -1189,9 +1189,8 @@
         /*------------------------ test next closest node */
             _nnpq._pop_root (_ndat) ;
 
-            if (_ndat._dsqr<=_dsqr)
-            {
-        /*------------------------ descend if maybe close */
+        /*------------------------ smallest queued bounds */
+            if (_ndat._dsqr > _dsqr) break;
 
             if (_ndat.
                 _node-> _hptr   != nullptr)
@@ -1229,12 +1228,6 @@
                            &_jnod->_pmax[ 0]) ;
 
                 _nnpq.push(_ndat)  ;
-            }
-            else
-            {
-                break ;         // heap ensures none less
-            }
-
             }
         }
 
