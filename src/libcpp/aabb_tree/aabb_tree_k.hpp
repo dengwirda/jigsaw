@@ -35,7 +35,7 @@
  *
 ------------------------------------------------------------
  *
- * Last updated: 18 Nov., 2026
+ * Last updated: 02 Dec., 2026
  *
  * Copyright 2013-2026
  * Darren Engwirda
@@ -74,9 +74,12 @@
 
     iptr_type static constexpr         _dims =  K ;
 
-    iptr_type static constexpr middle_split  = +0 ;
     iptr_type static constexpr median_split  = +1 ;
     iptr_type static constexpr window_split  = +2 ;
+    iptr_type static constexpr hybrid_split  = +3 ;
+
+    // consecutive per branch
+    iptr_type static constexpr max_failures =  +1 ;
 
     typedef geom_tree::aabb_tree  <
                 item_type ,
@@ -86,6 +89,14 @@
 
     typedef containers::single_item <
                 item_type >             item_data ;
+
+    typedef containers::array <
+                iptr_type ,
+                allocator >             iptr_list ;
+
+    typedef containers::array <
+                real_type ,
+                allocator >             real_list ;
 
     class node_type ;
     class node_data ;
@@ -102,7 +113,7 @@
     /*------------------------------- tree-based pointers */
         node_type          *_pptr;
         node_data          *_lptr;
-    /*----------------------------- tree-pointer handlers */
+
         __inline_call item_data* items (
             ) const
         {   return  this->_hptr ;
@@ -131,22 +142,42 @@
         node_type           _node[ 2] ;
         } ;
 
+    class part_data
+        {
+    /*----------------- accumulated statistics for splits */
+        public  :
+        real_list           _sort[ K] ;
+        double              _spos[ K] ;
+        iptr_type           _size[ K] ;
+
+        template <std::size_t... Index>
+        __inline_call part_data(
+            allocator const&_asrc, 
+            std::index_sequence<Index...>
+        ) : _sort{((void)Index, real_list(_asrc))...} {}
+
+        __inline_call part_data(
+            allocator const&_asrc = allocator()
+        ) : part_data(
+                _asrc, std::make_index_sequence<K>{}) {}
+        } ;
+
 /*----------- two-layer pool'd allocator -- items + nodes */
     typedef allocators::_pool_alloc<
-                allocator>              base_pool ;
+                allocator >             base_pool ;
     typedef allocators::_wrap_alloc<
-                base_pool>              wrap_pool ;
+                base_pool >             wrap_pool ;
 
     typedef allocators::_item_alloc<
-                node_data,
-                wrap_pool>              node_pool ;
+                node_data ,
+                wrap_pool >             node_pool ;
     typedef allocators::_item_alloc<
-                item_data,
-                wrap_pool>              item_pool ;
+                item_data ,
+                wrap_pool >             item_pool ;
 
     typedef containers::array <
-                node_type* ,
-                allocator>              work_list ;
+                node_type*,
+                allocator >             work_list ;
 
     public  :
 /*------------------------------------- tree root pointer */
@@ -352,7 +383,8 @@
     __normal_call void_type find_best_axis (
         node_type *_node,
         iptr_type &_bdim,
-        real_type &_blen
+        real_type &_blen,
+        part_data *_stat
         )
     {
         class rect_data
@@ -378,8 +410,19 @@
             } ;
 
     /*------------------------------ form aabb dimensions */
-        rect_data _rect [_dims];
         iptr_type _best = +0 ;
+        rect_data _rect[_dims] ;
+        real_type _lens[_dims] ;
+        iptr_type _cost[_dims] ;
+        size_t    _njmp[_dims] ;
+        size_t    _filt = +0 ;
+        if (_stat != nullptr)
+        {
+            size_t _nsel = (size_t)
+            (+100 * std::log2(_node->_size + 1) + 1) ;
+
+            _filt =_node->_size / _nsel + 1 ;
+        }
         for(auto _idim = _dims ; _idim-- != +0; )
         {
     /*------------------------------ find long bbox. axis */
@@ -387,66 +430,110 @@
             _alen = _node->_pmax[_idim] -
                     _node->_pmin[_idim] ;
 
-            _rect[_idim]._alen = _alen ;
-            _rect[_idim]._axis = _idim ;
+            _rect[_idim]._alen = _alen;
+            _rect[_idim]._axis = _idim;
+            _lens[_idim] =(_alen * this->_long) ;
+            _cost[_idim] = +0 ;
+            _njmp[_idim] = _filt;
+            if (_stat != nullptr)
+            {
+                _stat->_sort[_idim].clear() ;
+                _stat->_spos[_idim] = +0.;
+                _stat->_size[_idim] = +0 ;
+            }
         }
 
     /*------------------------------ sort aabb dimensions */
         algorithms::ssort (
            &_rect[0], &_rect[_dims], rect_less()) ;
 
-    /*------------------------------ shortcuts: item=node */
-        if (!item_type::_is_a_rect)
+    /*------------------------------ form axis statistics */
+        size_t _inum = +0 ;
+        for (auto _iptr  = _node->_hptr;
+                  _iptr != nullptr;
+                  _iptr  = _iptr->_next,
+                ++_inum  )
         {
-            auto _last = _dims - 1;
+            for (auto _idim = _dims; _idim-- != +0; )
+            {
+                real_type _plen =
+                    _iptr->_data.plen(_idim) ;
+                real_type _pmid =
+                    _iptr->_data.pmid(_idim) ;
 
-            _bdim = _rect[_last]._axis ;
-            _blen = this->_long *
-                    _rect[_last]._alen ;
+                if (_plen <  _lens[_idim])
+                    _cost[_idim] += +1;
 
-            return ;              // exit, no "long" node
+                if (_stat != nullptr &&
+                    _plen <= _lens[_idim])
+                {
+                    _stat->_size[_idim] += +1 ;
+                    _stat->_spos[_idim] += _pmid ;
+
+                    if (_inum >=  _njmp[_idim])
+                    {
+                        _njmp[_idim] += _filt ;
+                        _stat->
+                    _sort[_idim].push_tail(_pmid);
+                    }
+                }
+            }
         }
 
     /*------------------------------ scan aabb dimensions */
         for(auto _idim = _dims ; _idim-- != +0; )
         {
-            iptr_type _axis ;
-            _axis = _rect[_idim]._axis ;
-            real_type _llen ;
-            _llen = _rect[_idim]._alen ;
-
-            _llen *= this->_long ;
-
-            iptr_type _pnum = +0 ;
-            iptr_type _cnum = +0 ;
-
-        /*------------------ partition "long"/inner items */
-            for (auto _iptr  = _node->_hptr;
-                      _iptr !=  nullptr ;
-                      _iptr  = _iptr->_next)
-            {
-                if (_iptr->
-                    _data.plen(_axis) >= _llen)
-                {
-                    _pnum  += +1 ;
-                }
-                else
-                {
-                    _cnum  += +1 ;
-                }
-            }
-
+            iptr_type _axis = _rect[_idim]._axis ;
         /*------------------ keep longest, non-empty dim. */
-            if (_best < _cnum )
+            if (_best < _cost[_axis])
             {
-                _best = _cnum ;
+                _best = _cost[_axis];
                 _bdim = _axis ;
-                _blen = _llen ;
-
-            if (_pnum == +0) break ;
+                _blen = _lens[_axis];
             }
         }
 
+    }
+
+    __inline_call void_type find_best_axis (
+        node_type *_node,
+        iptr_type &_bdim,
+        real_type &_blen
+        )
+    {
+        find_best_axis(_node, _bdim, _blen, nullptr) ;
+    }
+
+/*------------- helper - find longest non-degenerate axis */
+    __normal_call void_type find_long_axis (
+        node_type *_node,
+        iptr_type &_bdim,
+        real_type &_blen,
+        real_type &_spos
+        )
+    {
+        real_type _best = (real_type)0. ;
+        _bdim = -1 ;
+        for(auto _idim = _dims ; _idim-- != +0; )
+        {
+            real_type _alen;
+            _alen = _node->_pmax[_idim] -
+                    _node->_pmin[_idim] ;
+
+            if (_alen > (real_type)0. && 
+                _alen >= _best)
+            {
+                _best  = _alen ;
+                _bdim  = _idim ;
+            }
+        }
+        if (_bdim != -1)
+        {
+            _blen = _best * this->_long ;
+            _spos =
+            _node->_pmin[_bdim] * (real_type).5 +
+            _node->_pmax[_bdim] * (real_type).5 ;
+        }
     }
 
 /*--- top-down assembly of aabb-tree via recursive splits */
@@ -457,12 +544,16 @@
         iter_type _head ,  // head of items array to load
         iter_type _tend ,  // last of items array to load
         iptr_type _NPOP = + 32 ,  // leaf population lim.
-        iptr_type _RULE = window_split ,  // split scheme
+        iptr_type _RULE = hybrid_split ,  // split scheme
         real_type _LONG = +.75 ,  // "too-long" item lim.
         real_type _VTOL = +.50    // leaf vol. split lim.
         )
     {
         if (_tend <= _head) return ;
+
+    //  fast midpoint-split criteria
+        real_type constexpr BALANCE = 0.250;
+        real_type constexpr OVERLAP = 0.125;
 
         this->_root = &this->_rdat ;
         this->_root->_size = +0 ;
@@ -503,10 +594,13 @@
     /*-------------------------- a list of un-split nodes */
         this->_work.clear() ;
         this->_work.
-            push_tail(this->_root);
+            push_tail(this->_root) ;
 
     /*--- refine tree until all nodes satisfy constraints */
-        containers::array<real_type> _sort;
+        iptr_list _fail(this->_work.get_alloc()) ;
+        if (_RULE == hybrid_split)
+            _fail.push_tail(0) ;
+        part_data _stat(this->_work.get_alloc()) ;
         for( ; !this->_work.empty() ; )
         {
             node_type *_pnod = nullptr;
@@ -520,165 +614,176 @@
             iptr_type  _cnum = +0 ;
             iptr_type  _lnum = +0 ;
             iptr_type  _rnum = +0 ;
+            iptr_type  _redo = +0 ;
 
           __write_ptr(item_data) _next = nullptr;
+
           __write_ptr(item_data) _pptr = nullptr;
-          __write_ptr(item_data) _cptr = nullptr;
           __write_ptr(item_data) _lptr = nullptr;
           __write_ptr(item_data) _rptr = nullptr;
           __write_ptr(item_data) _iptr = nullptr;
 
+          __write_ptr(item_data) _pend = nullptr;
+          __write_ptr(item_data) _lend = nullptr;
+
         /*-------------------------- _pop node from stack */
             this->_work._pop_tail (_pnod);
+            if (_RULE == hybrid_split)
+                _fail._pop_tail(_redo) ;
 
-        /*---------- find best "split" axis for this node */
-            find_best_axis (_pnod, _bdim, _blen);
+            if (_RULE != window_split &&
+                _RULE != median_split &&
+                _RULE != hybrid_split) continue ;
 
-            if (_bdim == -1)  continue;
+            iptr_type _rule = _RULE ;
+            if (_rule == hybrid_split &&
+                _redo >= max_failures)
+                _rule  = window_split ;
 
-        /*---------- compute split-pos. via user-def RULE */
-            real_type _spos = (real_type)+0. ;
-            iptr_type _nnum = _pnod->_size ;
-            item_data*_hptr = _pnod->_hptr ;
-            if (_RULE == middle_split)
+            bool_type _done = false ;
+            for ( ; ; )
             {
-        /*---------- split pos. - middle of items in node */
-            double _SPOS = +0. ;
-            for(_iptr  = _hptr ; _iptr != nullptr ;
-                _iptr  = _next )
-            {
-                _next  = _iptr-> _next ;
-        /*------------------------------- partition items */
-                if (_iptr->_data
-                    .plen (_bdim) > _blen)
+                real_type _spos = (real_type)+0. ;
+                _bdim = -1 ;
+                if (_rule == hybrid_split)
                 {
-                     push_item(_pptr, _iptr);
-                    _pnum += +1 ;
-                }
-                else
-                {
-                     push_item(_cptr, _iptr);
-                    _cnum += +1 ;
-
-                    _SPOS +=
-                    _iptr->_data.pmid(_bdim);
-                }
-            }
-
-            _spos = (real_type)(_SPOS/_cnum);
-            }
-            else
-            if (_RULE == window_split ||
-                _RULE == median_split )
-            {
-        /*---------- split pos. - median of items in node */
-
-        //  (1+-a)-approx. with probability p
-        //  require: 1/a^2 + log(1/p) samples
-            size_t _nsel =
-           (size_t)(+100 * std::log2(_nnum + 1) + 1) ;
-
-            size_t _filt = _nnum / _nsel + 1;
-            size_t _njmp = _filt ;
-            size_t _inum = +0;
-            double _SPOS = +0. ;
-            _sort.clear();
-            for(_iptr  = _hptr ; _iptr != nullptr ;
-                _iptr  = _next ,
-                _inum += +1  )
-            {
-                _next  = _iptr-> _next ;
-        /*------------------------------- partition items */
-                if (_iptr->_data
-                    .plen (_bdim) > _blen)
-                {
-                     push_item(_pptr, _iptr);
-                    _pnum += +1 ;
-                }
-                else
-                {
-                     push_item(_cptr, _iptr);
-                    _cnum += +1 ;
-
-                    _SPOS +=
-                    _iptr->_data.pmid(_bdim);
-
-                    if(_inum >= _njmp)
+                    find_long_axis(
+                        _pnod, _bdim, _blen,  _spos) ;
+                    if (_bdim == -1)
                     {
-                    _sort.push_tail(
-                    _iptr->_data.pmid(_bdim)) ;
-
-                    _njmp +=    _filt;
+                        _rule = window_split ;
+                        _redo += +1 ;
+                        continue ;
                     }
                 }
-            }
-
-            if(!_sort.empty())     // middle-median blend
-            {
-            auto _kpos = _sort.head() + _sort.count() / 2 ;
-
-            algorithms::qsift(
-                _sort.head(), _kpos, _sort.tend(),
-                std::less<real_type>());
-            _spos =*_kpos ;
-
-            if (_RULE == window_split)
-            {
-            _SPOS/= _cnum ;
-            _spos = (real_type)(+1./3.*_spos) +
-                    (real_type)(+2./3.*_SPOS) ;
-            }
-
-            }
-            }
-
-            if (_cnum == +0) continue ;
-
-        /*-------------------- alloc. new child node data */
-            make_node(_ndat);
-            _lnod = &_ndat->_node[ 0] ;
-            _rnod = &_ndat->_node[ 1] ;
-
-            this->_size  += +2 ;
-
-            _pnod->_hptr  = _pptr ;
-            _pnod->_lptr  = _ndat ;
-
-            _lnod->_hptr  = nullptr ;
-            _lnod->_lptr  = nullptr ;
-            _lnod->_pptr  = _pnod ;
-
-            init_aabb_node (_lnod , _pnod);
-
-            _rnod->_hptr  = nullptr ;
-            _rnod->_lptr  = nullptr ;
-            _rnod->_pptr  = _pnod ;
-
-            init_aabb_node (_rnod , _pnod);
-
-        /*---------- partition list - split on left|right */
-            for(_iptr  = _cptr ; _iptr != nullptr ;
-                _iptr  = _next )
-            {
-                _next  = _iptr-> _next ;
-        /*------------------------------- partition items */
-                if (_iptr->_data
-                    .pmid (_bdim) > _spos)
-                {
-                    push_aabb_node( _rnod, _iptr) ;
-                    push_item(_rptr,_iptr);
-
-                   _rnum += +1 ;
-                }
                 else
                 {
-                    push_aabb_node( _lnod, _iptr) ;
-                    push_item(_lptr,_iptr);
+                    find_best_axis (
+                        _pnod, _bdim, _blen, &_stat) ;
+                    if (_bdim == -1) break ;
 
-                   _lnum += +1 ;
+                    auto&_sort = _stat._sort[_bdim] ;
+                    if (!_sort.empty())
+                    {
+                        auto _kmid = _sort.count() /  +2 ;
+                        auto _kpos =
+                            _sort.head()+ _kmid ;
+                        algorithms::qsift(
+                            _sort.head(), _kpos ,
+                            _sort.tend(),
+                            std::less<real_type>());
+                        _spos = *_kpos  ;
+
+                        if (_rule == window_split)
+                        {
+                        double _SPOS =_stat._spos[_bdim] /
+                                      _stat._size[_bdim] ;
+
+                        _spos = (real_type)(1./3.*_spos) +
+                                (real_type)(2./3.*_SPOS) ;
+                        }
+                    }
+                    if (_stat._size[_bdim] == 0) break;
                 }
+
+        /*-------------------- alloc. new child node data */
+                if (_ndat == nullptr) make_node(_ndat);
+                _lnod = &_ndat->_node[ 0] ;
+                _rnod = &_ndat->_node[ 1] ;
+
+                _lnod->_hptr = _rnod->_hptr = nullptr ;
+                _lnod->_lptr = _rnod->_lptr = nullptr ;
+
+                init_aabb_node (_lnod , _pnod);
+                init_aabb_node (_rnod , _pnod);
+
+                _lnod->_pptr = _rnod->_pptr = _pnod ;
+
+                _pptr = _lptr = _rptr = nullptr ;
+                _pend = _lend = nullptr ;
+                _lnum = _rnum = +0 ;
+
+        /*--------- partition list - parent or left|right */
+                _iptr = _pnod->_hptr ;
+                for ( ; _iptr != nullptr; _iptr = _next)
+                {
+                    _next = _iptr->_next ;
+        /*------------------------------- partition items */
+                    if (_iptr->_data.plen(_bdim) >_blen)
+                    {
+                        if (_pptr == nullptr)
+                            _pend = _iptr ;
+                        push_item(_pptr, _iptr) ;
+                    }
+                    else
+                    if (_iptr->_data.pmid (_bdim) >_spos)
+                    {
+                        push_aabb_node(_rnod, _iptr) ;
+                        push_item(_rptr, _iptr) ;
+                       _rnum += +1 ;
+                    }
+                    else
+                    {
+                        if (_lptr == nullptr)
+                            _lend = _iptr ;
+                        push_aabb_node(_lnod, _iptr) ;
+                        push_item(_lptr, _iptr) ;
+                       _lnum += +1 ;
+                    }
+                }
+
+                _cnum = _lnum + _rnum ;
+                _pnum = _pnod-> _size ;
+                if (_rule == hybrid_split)
+                {
+                    real_type _alen, _over ;
+                    _alen = _pnod->_pmax[_bdim] -
+                            _pnod->_pmin[_bdim] ;
+                    
+                    _over = _lnod->_pmax[_bdim] -
+                            _rnod->_pmin[_bdim] ;
+
+                    if (_lnum == 0 || _rnum == 0 ||
+                        std::min(_lnum, _rnum) < 
+                                 BALANCE * _cnum ||
+                        (_pnod->_size - _cnum) > 
+                                 BALANCE * _pnum ||
+                        (_over > OVERLAP * _alen) )
+                    {
+             /*----------------- rejoin lists on fallback */
+                        if (_pend != nullptr)
+                            _pend->_next = _lptr != nullptr ?
+                                           _lptr : _rptr ;
+                        if (_lend != nullptr)
+                            _lend->_next = _rptr ;
+
+                        if (_pptr != nullptr)
+                            _pnod->_hptr = _pptr ;
+                        else 
+                        if (_lptr != nullptr)
+                            _pnod->_hptr = _lptr ;
+                        else
+                            _pnod->_hptr = _rptr ;
+ 
+                        _rule = window_split ;
+                        _redo++;
+                        continue ;
+                    }
+                    _redo = +0 ; // successful midpoint reset
+                }
+                _done = true ;
+                break ;
             }
 
+            if (!_done)
+            {
+                if (_ndat != nullptr) free_node(_ndat) ;
+                continue ;
+            }
+
+            this->_size += +2 ;
+            _pnod->_hptr = _pptr ;
+            _pnod->_lptr = _ndat ;
             _rnod->_hptr = _rptr ;
             _rnod->_size = _rnum ;
 
@@ -717,6 +822,12 @@
                 {
                     _work.push_tail (_rnod);
                     _work.push_tail (_lnod);
+
+                    if (_RULE == hybrid_split)
+                    {
+                    _fail.push_tail (_redo);
+                    _fail.push_tail (_redo);
+                    }
                 }
                 }
 
@@ -728,6 +839,12 @@
                 {
                     _work.push_tail (_rnod);
                     _work.push_tail (_lnod);
+
+                    if (_RULE == hybrid_split)
+                    {
+                    _fail.push_tail (_redo);
+                    _fail.push_tail (_redo);
+                    }
                 }
             }
         }
