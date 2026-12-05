@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 08 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -228,6 +228,10 @@
                 tree_item, +3   ,
                 tree_node,
                 allocator       >   tree_type ;
+
+    typedef geom_tree::aabb_pred_rect_3 <
+                    float ,
+                iptr_type       >   rect_type ;
 
     iptr_type static constexpr _nbox = +4 ;
 
@@ -1746,6 +1750,8 @@
         {
     /*------------------ flat-geom intersection predicate */
         public  :
+        rect_type      _qbox ;
+
         geom_type     &_geom ;
         flat_type     &_flat ;
 
@@ -1784,6 +1790,11 @@
             for ( ; _iptr != nullptr;
                         _iptr = _iptr->_next )
             {
+                if (!_qbox(
+                    &_iptr->_data.pmin(0),
+                    &_iptr->_data.pmax(0)) )
+                    continue ;
+
         /*--------------- flat/edge intersection test */
             iptr_type  _epos =
                 _iptr->_data.ipos() ;
@@ -1821,11 +1832,10 @@
         {
     /*------------------ ball-geom intersection predicate */
         public  :
+        rect_type      _qbox ;
+
         geom_type     &_geom ;
         ball_type     &_ball ;
-
-        real_type      _rmin[3] ;
-        real_type      _rmax[3] ;
 
         hits_func     &_hfun ;
 
@@ -1848,18 +1858,11 @@
             real_type *_qsrc ,
             geom_type &_gsrc ,
             hits_func &_hsrc
-            ) : _geom( _gsrc )  ,
+            ) : _qbox(rect_type::span(_psrc, _qsrc)),
+                _geom( _gsrc )  ,
                 _ball( _bsrc )  ,
                 _hfun( _hsrc )
         {
-            this->_rmin[0] = _psrc[0] ;
-            this->_rmin[1] = _psrc[1] ;
-            this->_rmin[2] = _psrc[2] ;
-
-            this->_rmax[0] = _qsrc[0] ;
-            this->_rmax[1] = _qsrc[1] ;
-            this->_rmax[2] = _qsrc[2] ;
-
             this->_hnum    = +  0  ;
             this->_find    = false ;
         }
@@ -1872,6 +1875,11 @@
             for ( ; _iptr != nullptr;
                         _iptr = _iptr->_next )
             {
+                if (!_qbox(
+                    &_iptr->_data.pmin(0),
+                    &_iptr->_data.pmax(0)) )
+                    continue ;
+
         /*--------------- ball/edge intersection test */
             iptr_type  _epos =
                 _iptr->_data.ipos() ;
@@ -1987,6 +1995,10 @@
                         _RMIN, _RMAX) ;
         hits_pred _func(_flat,
                         *this, _hfun) ;
+
+        if (!_flat._bnds.empty())
+            _func._qbox = rect_type::span(
+                _RMIN, _RMAX) ;
 
         this->_ebox.find(_pred,_func) ;
 

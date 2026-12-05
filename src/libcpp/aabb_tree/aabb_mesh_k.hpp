@@ -185,8 +185,7 @@
         }
 
     /*----------------------------- form tree from aabb's */
-        _tree.load (
-        _bbox.head(), _bbox.tend(), _nbox ) ;
+        _tree.load(_bbox.head(), _bbox.tend(), _nbox) ;
     }
 
 #   undef  IPTR_TYPE

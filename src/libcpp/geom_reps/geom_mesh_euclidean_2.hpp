@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 08 Nov., 2026
+     * Last updated: 29 Nov., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -332,6 +332,10 @@
                 node_type::_dims,
                 tree_node ,
                 allocator       >   tree_type ;
+
+    typedef geom_tree::aabb_pred_rect_2 <
+                    float , 
+                iptr_type       >   rect_type ;
 
     iptr_type static constexpr _nbox = 4 ;
 
@@ -1110,6 +1114,8 @@
         {
     /*------------------ line-line intersection predicate */
         public  :
+        rect_type      _qbox ;
+
         real_type      _ipos[2] ;
         real_type      _jpos[2] ;
 
@@ -1144,7 +1150,8 @@
             geom_type &_gsrc ,
             hits_func &_hsrc ,
             iptr_type  _psrc = -1
-            ) : _geom( _gsrc),
+            ) : _qbox(rect_type::span(_isrc, _jsrc)),
+                _geom( _gsrc),
                 _hfun( _hsrc)
         {
             this->_hits    =
@@ -1190,6 +1197,11 @@
             for ( ; _iptr != nullptr;
                         _iptr = _iptr->_next )
             {
+                if (!_qbox(
+                    &_iptr->_data.pmin(0),
+                    &_iptr->_data.pmax(0)) )
+                    continue ;
+
                 geometry::hits_type
                     _HITS = geometry::null_hits;
 
@@ -1249,6 +1261,8 @@
         {
     /*------------------ ball-line intersection predicate */
         public  :
+        rect_type      _qbox ;
+
         real_type      _ball[2] ;
         real_type      _rsiz ;
 
@@ -1277,7 +1291,8 @@
             real_type  _rsrc ,
             geom_type &_gsrc ,
             hits_func &_hsrc
-            ) : _geom( _gsrc),
+            ) : _qbox(rect_type::ball(_cmid, _rsrc)),
+                _geom( _gsrc),
                 _hfun( _hsrc)
         {
             this->_hits    =
@@ -1300,6 +1315,11 @@
             for ( ; _iptr != nullptr;
                         _iptr = _iptr->_next )
             {
+                if (!_qbox(
+                    &_iptr->_data.pmin(0),
+                    &_iptr->_data.pmax(0)) )
+                    continue ;
+
                 geometry::hits_type _HITS =
                     geometry::face_hits ;
 
