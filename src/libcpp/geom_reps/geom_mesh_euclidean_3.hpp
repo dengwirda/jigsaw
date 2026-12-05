@@ -383,6 +383,10 @@
                 tree_node,
                 allocator       >   tree_type ;
 
+    typedef geom_tree::aabb_pred_rect_3 <
+                    float ,
+                iptr_type       >   rect_type ;
+
     iptr_type static constexpr _nbox = 4 ;
 
     public  :
@@ -1630,6 +1634,8 @@
         {
     /*------------------ flat-line intersection predicate */
         public  :
+        rect_type      _qbox ;
+
         real_type      _pmid[3] ;
         real_type      _nvec[3] ;
 
@@ -1684,6 +1690,11 @@
             for ( ; _iptr != nullptr;
                         _iptr = _iptr->_next )
             {
+                if (!_qbox(
+                    &_iptr->_data.pmin(0),
+                    &_iptr->_data.pmax(0)) )
+                    continue ;
+
                 geometry::hits_type
                     _HITS = geometry::face_hits ;
 
@@ -1736,6 +1747,8 @@
         {
     /*------------------ line-tria intersection predicate */
         public  :
+        rect_type      _qbox ;
+
         real_type      _ipos[3] ;
         real_type      _jpos[3] ;
 
@@ -1770,7 +1783,8 @@
             geom_type &_gsrc ,
             hits_func &_hsrc ,
             iptr_type  _psrc = -1
-            ) : _geom( _gsrc),
+            ) : _qbox(rect_type::span(_isrc, _jsrc)),
+                _geom( _gsrc),
                 _hfun( _hsrc)
         {
             this->_hits    =
@@ -1818,6 +1832,11 @@
             for ( ; _iptr != nullptr;
                         _iptr = _iptr->_next )
             {
+                if (!_qbox(
+                    &_iptr->_data.pmin(0),
+                    &_iptr->_data.pmax(0)) )
+                    continue ;
+
                 geometry::hits_type
                     _HITS = geometry::null_hits;
 
@@ -1880,6 +1899,8 @@
         {
     /*------------------ ball-line intersection predicate */
         public  :
+        rect_type      _qbox ;
+
         real_type      _ball[3] ;
         real_type      _rsiz ;
 
@@ -1908,7 +1929,8 @@
             real_type  _rsrc ,
             geom_type &_gsrc ,
             hits_func &_hsrc
-            ) : _geom( _gsrc),
+            ) : _qbox(rect_type::ball(_cmid, _rsrc)),
+                _geom( _gsrc),
                 _hfun( _hsrc)
         {
             this->_hits    =
@@ -1932,6 +1954,11 @@
             for ( ; _iptr != nullptr;
                         _iptr = _iptr->_next )
             {
+                if (!_qbox(
+                    &_iptr->_data.pmin(0),
+                    &_iptr->_data.pmax(0)) )
+                    continue ;
+
                 geometry::hits_type _HITS =
                     geometry::face_hits ;
 
@@ -2001,6 +2028,8 @@
         {
     /*------------------ circ-tria intersection predicate */
         public  :
+        rect_type      _qbox ;
+
         real_type      _cmid[3] ;
         real_type      _nvec[3] ;
         real_type      _rsiz ;
@@ -2027,7 +2056,8 @@
             real_type  _rsrc ,
             geom_type &_gsrc ,
             hits_func &_hsrc
-            ) : _geom( _gsrc),
+            ) : _qbox(rect_type::ball(_csrc, _rsrc)),
+                _geom( _gsrc),
                 _hfun( _hsrc),
                 _find( false)
         {
@@ -2050,6 +2080,11 @@
             for ( ; _iptr != nullptr;
                         _iptr = _iptr->_next )
             {
+                if (!_qbox(
+                    &_iptr->_data.pmin(0),
+                    &_iptr->_data.pmax(0)) )
+                    continue ;
+
                 geometry::hits_type _HITS =
                     geometry::face_hits ;
 
@@ -2402,6 +2437,10 @@
         hits_pred _func(_flat. _ppos,
                         _flat. _nvec,
                         *this, _hfun) ;
+
+        if (!_flat._bnds.empty())
+            _func._qbox = rect_type::span(
+                _RMIN, _RMAX) ;
 
         this->_ebox.find(_pred,_func) ;
 

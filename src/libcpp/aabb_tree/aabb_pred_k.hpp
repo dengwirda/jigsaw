@@ -52,7 +52,6 @@
 
     namespace geom_tree {
 
-
     template <
     typename R ,
     typename I
@@ -88,17 +87,9 @@
         ) const
     {
     /*------------------------------ test if bbox overlap */
-        if(!geometry::node_rect_2d (
+        return ( geometry::node_rect_2d (
              this->_ppos ,
-            _bmin, _bmax))
-        {
-    /*------------------------------ bbox can't intersect */
-            return false ;
-        }
-        else
-        {
-            return  true ;
-        }
+            _bmin, _bmax) ) ;
     }
 
     } ;
@@ -139,17 +130,9 @@
         ) const
     {
     /*------------------------------ test if bbox overlap */
-        if(!geometry::node_rect_3d (
+        return ( geometry::node_rect_3d (
              this->_ppos ,
-            _bmin, _bmax))
-        {
-    /*------------------------------ bbox can't intersect */
-            return false ;
-        }
-        else
-        {
-            return  true ;
-        }
+            _bmin, _bmax) ) ;
     }
 
     } ;
@@ -187,6 +170,87 @@
         this->_rmax[1] = _bsrc[1];
     }
 
+/*---------------------------------- unbounded rect. */
+    __inline_call aabb_pred_rect_2 ()
+    {
+        real_type constexpr _inf =
+            std::numeric_limits
+                <real_type>::infinity() ;
+
+        this->_rmin[0] = -_inf ;
+        this->_rmin[1] = -_inf ;
+
+        this->_rmax[0] = +_inf ;
+        this->_rmax[1] = +_inf ;
+    }
+
+/*---------------------------------- pad. rect. about A-B */
+    template <
+    typename      data_type
+             >
+    __inline_call
+    __static_call aabb_pred_rect_2 span (
+        data_type const *_asrc ,
+        data_type const *_bsrc
+        )
+    {
+        real_type constexpr _inf =
+            std::numeric_limits
+                <real_type>::infinity() ;
+
+        aabb_pred_rect_2  _rect ;
+
+        _rect._rmin[0] = std::nextafter (
+            (real_type) std::min (
+            _asrc[0], _bsrc[0]), -_inf) ;
+        _rect._rmax[0] = std::nextafter (
+            (real_type) std::max (
+            _asrc[0], _bsrc[0]), +_inf) ;
+
+        _rect._rmin[1] = std::nextafter (
+            (real_type) std::min (
+            _asrc[1], _bsrc[1]), -_inf) ;
+        _rect._rmax[1] = std::nextafter (
+            (real_type) std::max (
+            _asrc[1], _bsrc[1]), +_inf) ;
+
+        return  _rect ;
+    }
+
+/*---------------------------------- pad. rect. about ball */
+    template <
+    typename      data_type
+             >
+    __inline_call
+    __static_call aabb_pred_rect_2 ball (
+        data_type const *_cmid ,
+        data_type        _rsrc
+        )
+    {
+        real_type constexpr _inf =
+            std::numeric_limits
+                <real_type>::infinity() ;
+
+        aabb_pred_rect_2  _rect ;
+
+        _rsrc = std::abs(_rsrc) ;
+        _rect._rmin[0] = std::nextafter (
+            (real_type)(
+            _cmid[0] - _rsrc  ), -_inf) ;
+        _rect._rmax[0] = std::nextafter (
+            (real_type)(
+            _cmid[0] + _rsrc  ), +_inf) ;
+
+        _rect._rmin[1] = std::nextafter (
+            (real_type)(
+            _cmid[1] - _rsrc  ), -_inf) ;
+        _rect._rmax[1] = std::nextafter (
+            (real_type)(
+            _cmid[1] + _rsrc  ), +_inf) ;
+
+        return  _rect ;
+    }
+
 /*---------------------------------- TRUE if intersection */
     __inline_call bool_type operator() (
     __const_ptr  (real_type) _bmin ,
@@ -194,18 +258,10 @@
         ) const
     {
     /*------------------------------ test if bbox overlap */
-        if(!geometry::rect_rect_2d (
+        return ( geometry::rect_rect_2d (
              this->_rmin ,
              this->_rmax ,
-            _bmin, _bmax))
-        {
-    /*------------------------------ bbox can't intersect */
-            return false ;
-        }
-        else
-        {
-            return  true ;
-        }
+            _bmin, _bmax) ) ;
     }
 
     } ;
@@ -245,6 +301,103 @@
         this->_rmax[2] = _bsrc[2];
     }
 
+/*---------------------------------- unbounded rect. */
+    __inline_call aabb_pred_rect_3 ()
+    {
+        real_type constexpr _inf =
+            std::numeric_limits
+                <real_type>::infinity() ;
+
+        this->_rmin[0] = -_inf ;
+        this->_rmin[1] = -_inf ;
+        this->_rmin[2] = -_inf ;
+
+        this->_rmax[0] = +_inf ;
+        this->_rmax[1] = +_inf ;
+        this->_rmax[2] = +_inf ;
+    }
+
+/*---------------------------------- pad. rect. about A-B */
+    template <
+    typename      data_type
+             >
+    __inline_call
+    __static_call aabb_pred_rect_3 span (
+        data_type const *_asrc ,
+        data_type const *_bsrc
+        )
+    {
+        real_type constexpr _inf =
+            std::numeric_limits
+                <real_type>::infinity() ;
+
+        aabb_pred_rect_3  _rect ;
+
+        _rect._rmin[0] = std::nextafter (
+            (real_type) std::min (
+            _asrc[0], _bsrc[0]), -_inf) ;
+        _rect._rmax[0] = std::nextafter (
+            (real_type) std::max (
+            _asrc[0], _bsrc[0]), +_inf) ;
+
+        _rect._rmin[1] = std::nextafter (
+            (real_type) std::min (
+            _asrc[1], _bsrc[1]), -_inf) ;
+        _rect._rmax[1] = std::nextafter (
+            (real_type) std::max (
+            _asrc[1], _bsrc[1]), +_inf) ;
+
+        _rect._rmin[2] = std::nextafter (
+            (real_type) std::min (
+            _asrc[2], _bsrc[2]), -_inf) ;
+        _rect._rmax[2] = std::nextafter (
+            (real_type) std::max (
+            _asrc[2], _bsrc[2]), +_inf) ;
+
+        return  _rect ;
+    }
+
+/*---------------------------------- pad. rect. about ball */
+    template <
+    typename      data_type
+             >
+    __inline_call
+    __static_call aabb_pred_rect_3 ball (
+        data_type const *_cmid ,
+        data_type        _rsrc
+        )
+    {
+        real_type constexpr _inf =
+            std::numeric_limits
+                <real_type>::infinity() ;
+
+        aabb_pred_rect_3  _rect ;
+
+        _rsrc = std::abs(_rsrc) ;
+        _rect._rmin[0] = std::nextafter (
+            (real_type)(
+            _cmid[0] - _rsrc  ), -_inf) ;
+        _rect._rmax[0] = std::nextafter (
+            (real_type)(
+            _cmid[0] + _rsrc  ), +_inf) ;
+
+        _rect._rmin[1] = std::nextafter (
+            (real_type)(
+            _cmid[1] - _rsrc  ), -_inf) ;
+        _rect._rmax[1] = std::nextafter (
+            (real_type)(
+            _cmid[1] + _rsrc  ), +_inf) ;
+
+        _rect._rmin[2] = std::nextafter (
+            (real_type)(
+            _cmid[2] - _rsrc  ), -_inf) ;
+        _rect._rmax[2] = std::nextafter (
+            (real_type)(
+            _cmid[2] + _rsrc  ), +_inf) ;
+
+        return  _rect ;
+    }
+
 /*---------------------------------- TRUE if intersection */
     __inline_call bool_type operator() (
     __const_ptr  (real_type) _bmin ,
@@ -252,18 +405,10 @@
         ) const
     {
     /*------------------------------ test if bbox overlap */
-        if(!geometry::rect_rect_3d (
+        return ( geometry::rect_rect_3d (
              this->_rmin ,
              this->_rmax ,
-            _bmin, _bmax))
-        {
-    /*------------------------------ bbox can't intersect */
-            return false ;
-        }
-        else
-        {
-            return  true ;
-        }
+            _bmin, _bmax) ) ;
     }
 
     } ;
@@ -348,34 +493,60 @@
             _bmax[1] >= _jpos[1] )
             return true  ;
 
-        return true ;
-
     /*------------------------------ test if line overlap */
-        real_type _aval, _bval ;
-        _aval = (_bmin[0]-_ipos[0])
-                / this->  _xdiv[0];
-        _bval = (_bmax[0]-_ipos[0])
-                / this->  _xdiv[0];
+        real_type constexpr _inf =
+            std::numeric_limits
+                <real_type>::infinity() ;
 
-        real_type _tmin, _tmax ;
-        _tmin =
-        std::min( _aval, _bval )  ;
-        _tmax =
-        std::max( _aval, _bval )  ;
+    /*-------------------------------- pad. for round-off */
+        real_type constexpr _rtol = 
+            (real_type)4 * 
+                std::numeric_limits
+                    <real_type>::epsilon() ;
 
-        if (_tmax<_tmin) return false ;
+        real_type _aval, _bval, _slop ;
+        real_type _tmin = -_inf ;
+        real_type _tmax = +_inf ;
 
-        _aval = (_bmin[1]-_ipos[1])
-                / this->  _xdiv[1];
-        _bval = (_bmax[1]-_ipos[1])
-                / this->  _xdiv[1];
+        if (this->_xdiv[0] != (real_type)0)
+        {
+            _slop = _rtol * (
+                std::abs(_bmin[0]) +
+                std::abs(_bmax[0]) +
+                std::abs(_ipos[0])) ;
 
-        _tmin = std::max(_tmin,
-        std::min( _aval, _bval )) ;
-        _tmax = std::min(_tmax,
-        std::max( _aval, _bval )) ;
+            _aval = (_bmin[0]-_slop-_ipos[0])
+                    / this->  _xdiv[0];
+            _bval = (_bmax[0]+_slop-_ipos[0])
+                    / this->  _xdiv[0];
 
-        if (_tmax<_tmin) return false ;
+            _tmin = std::max(_tmin,
+            std::min( _aval, _bval )) ;
+            _tmax = std::min(_tmax,
+            std::max( _aval, _bval )) ;
+
+            if (_tmax<_tmin) return false ;
+        }
+
+        if (this->_xdiv[1] != (real_type)0)
+        {
+            _slop = _rtol * (
+                std::abs(_bmin[1]) +
+                std::abs(_bmax[1]) +
+                std::abs(_ipos[1])) ;
+
+            _aval = (_bmin[1]-_slop-_ipos[1])
+                    / this->  _xdiv[1];
+            _bval = (_bmax[1]+_slop-_ipos[1])
+                    / this->  _xdiv[1];
+
+            _tmin = std::max(_tmin,
+            std::min( _aval, _bval )) ;
+            _tmax = std::min(_tmax,
+            std::max( _aval, _bval )) ;
+
+            if (_tmax<_tmin) return false ;
+        }
 
         if (_tmax<  +0 ) return false ;
 
@@ -477,43 +648,79 @@
             return true  ;
 
     /*------------------------------ test if line overlap */
-        real_type _aval, _bval ;
-        _aval = (_bmin[0]-_ipos[0])
-                / this->  _xdiv[0];
-        _bval = (_bmax[0]-_ipos[0])
-                / this->  _xdiv[0];
+        real_type constexpr _inf =
+            std::numeric_limits
+                <real_type>::infinity() ;
 
-        real_type _tmin, _tmax ;
-        _tmin =
-        std::min( _aval, _bval )  ;
-        _tmax =
-        std::max( _aval, _bval )  ;
+    /*-------------------------------- pad. for round-off */
+        real_type constexpr _rtol = 
+            (real_type)4 * 
+                std::numeric_limits
+                    <real_type>::epsilon() ;
 
-        if (_tmax<_tmin) return false ;
+        real_type _aval, _bval, _slop ;
+        real_type _tmin = -_inf ;
+        real_type _tmax = +_inf ;
 
-        _aval = (_bmin[1]-_ipos[1])
-                / this->  _xdiv[1];
-        _bval = (_bmax[1]-_ipos[1])
-                / this->  _xdiv[1];
+        if (this->_xdiv[0] != (real_type)0)
+        {
+            _slop = _rtol * (
+                std::abs(_bmin[0]) +
+                std::abs(_bmax[0]) +
+                std::abs(_ipos[0])) ;
 
-        _tmin = std::max(_tmin,
-        std::min( _aval, _bval )) ;
-        _tmax = std::min(_tmax,
-        std::max( _aval, _bval )) ;
+            _aval = (_bmin[0]-_slop-_ipos[0])
+                    / this->  _xdiv[0];
+            _bval = (_bmax[0]+_slop-_ipos[0])
+                    / this->  _xdiv[0];
 
-        if (_tmax<_tmin) return false ;
+            _tmin = std::max(_tmin,
+            std::min( _aval, _bval )) ;
+            _tmax = std::min(_tmax,
+            std::max( _aval, _bval )) ;
 
-        _aval = (_bmin[2]-_ipos[2])
-                / this->  _xdiv[2];
-        _bval = (_bmax[2]-_ipos[2])
-                / this->  _xdiv[2];
+            if (_tmax<_tmin) return false ;
+        }
 
-        _tmin = std::max(_tmin,
-        std::min( _aval, _bval )) ;
-        _tmax = std::min(_tmax,
-        std::max( _aval, _bval )) ;
+        if (this->_xdiv[1] != (real_type)0)
+        {
+            _slop = _rtol * (
+                std::abs(_bmin[1]) +
+                std::abs(_bmax[1]) +
+                std::abs(_ipos[1])) ;
 
-        if (_tmax<_tmin) return false ;
+            _aval = (_bmin[1]-_slop-_ipos[1])
+                    / this->  _xdiv[1];
+            _bval = (_bmax[1]+_slop-_ipos[1])
+                    / this->  _xdiv[1];
+
+            _tmin = std::max(_tmin,
+            std::min( _aval, _bval )) ;
+            _tmax = std::min(_tmax,
+            std::max( _aval, _bval )) ;
+
+            if (_tmax<_tmin) return false ;
+        }
+
+        if (this->_xdiv[2] != (real_type)0)
+        {
+            _slop = _rtol * (
+                std::abs(_bmin[2]) +
+                std::abs(_bmax[2]) +
+                std::abs(_ipos[2])) ;
+
+            _aval = (_bmin[2]-_slop-_ipos[2])
+                    / this->  _xdiv[2];
+            _bval = (_bmax[2]+_slop-_ipos[2])
+                    / this->  _xdiv[2];
+
+            _tmin = std::max(_tmin,
+            std::min( _aval, _bval )) ;
+            _tmax = std::min(_tmax,
+            std::max( _aval, _bval )) ;
+
+            if (_tmax<_tmin) return false ;
+        }
 
         if (_tmax<  +0 ) return false ;
 
