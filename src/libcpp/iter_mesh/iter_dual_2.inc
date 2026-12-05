@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 21 Nov., 2026
+     * Last updated: 04 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -367,9 +367,9 @@
         if (_wadj > (real_type)0.0)
         {
             real_type _reg1 = _qgap /
-               ((real_type)2.00 * _wadj) ;
+               ((real_type)2.E+00 * _wadj);
             real_type _reg2 =
-               ((real_type).001 / _wadj) ;
+               ((real_type)1.E-04 / _wadj);
 
             _reg1 = _reg1 * _reg1 ;
             _reg2 = _reg2 * _reg2 ;
