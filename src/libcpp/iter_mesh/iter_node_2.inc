@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 21 Nov., 2026
+     * Last updated: 04 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -320,8 +320,7 @@
         iptr_type static constexpr
             _last = pred_type::geom_dims + 0;
 
-        real_type _move[_last + 0] = {
-                (real_type) +0.0};
+        real_type _move[_last] = {} ;
 
         _ladj = (real_type) +0.0 ;
 
@@ -739,8 +738,7 @@
         iptr_type static constexpr
             _last = pred_type::geom_dims + 0;
 
-        real_type _move[_last + 0] = {
-                (real_type) +0.0};
+        real_type _move[_last] = {} ;
 
         _ladj = (real_type) +0.0 ;
 
@@ -824,8 +822,7 @@
        _mesh. node().head() + _knod ;
 
     /*------------------------------------- cell centroid */
-        real_type _pmid[_last + 0] = {
-            (real_type) +0.0} ;
+        real_type _pmid[_last] = {} ;
     
         for (auto _idim =
         pred_type::geom_dims; _idim-- != +0; )
@@ -973,8 +970,7 @@
        _mesh. node().head() + _lnod ;
 
     /*------------------------------------- cell centroid */
-        real_type _pmid[_last + 0] = {
-            (real_type) +0.0} ;
+        real_type _pmid[_last] = {} ;
 
         for (auto _idim =
         pred_type::geom_dims; _idim-- != +0; )
@@ -1158,10 +1154,9 @@
         _ladj = std::sqrt (_ladj / _cnum) ;
 
     /*------------------ adj. gradients wrt. pos: dQ / dx */
-        float     _qlim = _qmin + (float)+2.5E-002 ;
+        float     _qlim = _qmin + (float)+3.875E-002;
 
-        real_type _DQDX[_last] = {
-            (real_type) +0.0E+000} ;
+        real_type _DQDX[_last] = {} ;
 
         real_type _qbar = (real_type) 1.;
         real_type _qlow = (real_type) 0.;
@@ -1233,9 +1228,9 @@
         if (_ladj > (real_type)0.0)
         {
             real_type _reg1 = _qgap /
-               ((real_type)2.00 * _ladj) ;
+               ((real_type)2.E+00 * _ladj);
             real_type _reg2 =
-               ((real_type).001 / _ladj) ;
+               ((real_type)1.E-04 / _ladj);
 
             _reg1 = _reg1 * _reg1 ;
             _reg2 = _reg2 * _reg2 ;

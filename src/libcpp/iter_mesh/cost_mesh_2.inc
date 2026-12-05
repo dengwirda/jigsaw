@@ -94,7 +94,7 @@
             std::min(_0src,  _cost ) ;
 
             _msrc += std::pow (
-           (double)(1. / _cost), 4 ) ;
+           (double)(1. / _cost), 8 ) ;
         }
         for (auto _iter  = _cdst.head(),
                   _tend  = _cdst.tend();
@@ -107,18 +107,18 @@
             std::min(_0dst,  _cost ) ;
             
             _mdst += std::pow (
-           (double)(1. / _cost), 4 ) ;
+           (double)(1. / _cost), 8 ) ;
         }
 
         _msrc  = std::pow(
-        _csrc.count() / _msrc, 1/4.) ;
+        _csrc.count() / _msrc, 1/8.) ;
         _mdst  = std::pow(
-        _cdst.count() / _mdst, 1/4.) ;
+        _cdst.count() / _mdst, 1/8.) ;
 
         _qtol /=
-        std::pow(_csrc.count(),1/4.) ;
+        std::pow(_csrc.count(),1/8.) ;
         _qtol /=
-        std::pow(_cdst.count(),1/4.) ;
+        std::pow(_cdst.count(),1/8.) ;
 
     /*---------------------------- test move = "okay" */
         if (_0dst >= _good)

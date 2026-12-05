@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 21 Nov., 2026
+     * Last updated: 04 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda,
@@ -61,7 +61,7 @@
         typename  node_iter
              >
     __static_call
-    __normal_call void_type move_node (
+    __inline_call void_type move_node (
         geom_type &_geom ,  // geometry object
         mesh_type &_mesh ,  // mesh object
         hfun_type &_hfun ,  // spacing object
@@ -69,6 +69,51 @@
         iter_opts &_opts ,  // user options
         node_iter  _node ,  // iterator to node to iter.
         real_type *_last ,  // lagged line direction
+        kern_kind  _kern ,  // optim. kernel selector
+        iptr_type &_move ,  // > 0 if move successful
+        conn_list &_conn ,  // list of adj. cells
+        fp32_list &_qold ,  // list of old adj. costs
+        fp32_list &_qnew ,  // list of new adj. costs
+        real_type  _QMIN ,  // minimum adj. old costs
+        real_type  _QLIM ,  // cell quality threshold
+        real_type  _QMOV ,
+        iter_stat &_tcpu    // CPU timers/info
+        )
+    {
+        real_type  _fail[geom_dims] = {};
+
+    /*---------------- try variational; fallback on dQ/dx */
+        move_kern( _geom, _mesh, _hfun,
+            _hval, _opts, _node, _last,
+            _fail, _kern, _move, _conn,
+            _qold, _qnew,
+            _QMIN, _QLIM, _QMOV, _tcpu) ;  // variational
+
+        if (_move >= +0 ) return ;
+
+        move_kern( _geom, _mesh, _hfun,
+            _hval, _opts, _node, _last,
+            _fail,  dqdx_optimise,
+            _move, _conn,
+            _qold, _qnew,
+            _QMIN, _QLIM, _QMOV, _tcpu) ;  // local dQ/dx
+
+        if (_move >= +0 ) return ;
+    }
+
+    template <
+        typename  node_iter
+             >
+    __static_call
+    __normal_call void_type move_kern (
+        geom_type &_geom ,  // geometry object
+        mesh_type &_mesh ,  // mesh object
+        hfun_type &_hfun ,  // spacing object
+        real_list &_hval ,  // cached node spacing array
+        iter_opts &_opts ,  // user options
+        node_iter  _node ,  // iterator to node to iter.
+        real_type *_last ,  // lagged line direction
+        real_type *_fail ,  // lagged line direction
         kern_kind  _kern ,  // optim. kernel selector
         iptr_type &_move ,  // > 0 if move successful
         conn_list &_conn ,  // list of adj. cells
@@ -99,16 +144,10 @@
 
         _move = (iptr_type)-1 ;
 
-        real_type _dqdx[geom_dims] =
-            {(real_type)+0.0} ;
-        real_type _line[geom_dims] =
-            {(real_type)+0.0} ;
-        real_type _step[geom_dims] =
-            {(real_type)+0.0} ;
-        real_type _save[geom_dims] =
-            {(real_type)+0.0} ;
-        real_type _proj[geom_dims] =
-            {(real_type)+0.0} ;
+        real_type _line[geom_dims] = {};
+        real_type _step[geom_dims] = {};
+        real_type _save[geom_dims] = {};
+        real_type _proj[geom_dims] = {};
 
     /*---------------- calc. line search direction vector */
 
@@ -117,7 +156,6 @@
     //  endif//__use_timers
 
         real_type _ladj = (real_type) +0. ;
-        real_type _ltwo = (real_type) +0. ;
 
         if (_kern == _odt_optimise)
         {
@@ -136,31 +174,40 @@
                 _conn, _node,
                 _line, _ladj) ;
         }
-
-    /*--------------------------- blend the update vector */
-        real_type _qreg = (real_type)1./ 8. ;
-        real_type _lim0 = (real_type)15/16. ;
-
-        real_type _qgap = std::max(
-            (real_type)0., (_QLIM-_QMIN) / _qreg);
-
-        real_type _bias =   _lim0 * 
-            _qgap*_qgap  / (_qgap*_qgap  + _qreg);
-
-        if (_bias > (real_type)+0.)
+        else
+        if (_kern == dqdx_optimise)
         {
+            if (_QMIN<=_QLIM)
+            {
     /*--------------------------- d./dx Q^T update vector */
             dqdx_move_2 (
                 _mesh, _conn, _node, _qold,
-                _dqdx, _ltwo) ;
+                _line, _ladj) ;
+            }
+            else { return ; }
         }
+
+        if (_kern == dqdx_optimise)
+        {
+    /*--------------------------- blend the update vector */
+        real_type constexpr 
+            _qreg = (real_type)1./ 10. ;
+        real_type constexpr 
+            _qoff = (real_type)9./ 10. ;
+        
+        real_type _qgap = std::max(
+            (real_type)0., (_QLIM-_QMIN) / _qreg);
+
+        real_type _bias =   _qoff * 
+            _qgap*_qgap  / (_qgap*_qgap  + _qreg);
 
         for (auto _idim =
         pred_type::geom_dims; _idim-- != +0; )
         {
             _line[_idim] =
-                (1. - _bias) * _line[_idim] +
-                (0. + _bias) * _dqdx[_idim] ;
+                (1. - _bias) * _fail[_idim] +
+                (0. + _bias) * _line[_idim] ;
+        }
         }
 
     //  ifdef  __use_timers
@@ -200,10 +247,10 @@
         pred_type::geom_dims; _idim-- != +0; )
         {
             _save[_idim] = _ppos [_idim] ;
+            _fail[_idim] = _line [_idim] ;
         }
 
-        for (auto _iter = +0 ;
-                _iter != _ITER; ++_iter )
+        for (auto _iter = +0; _iter != _ITER; ++_iter)
         {
     /*---------------- push update along search direction */
             real_type _scal = _SCAL;
@@ -391,8 +438,7 @@
             _DMOV =
        +std::numeric_limits<real_type>::infinity() ;
 
-        for (auto _iter = +0 ;
-                _iter != _ITER; ++_iter )
+        for (auto _iter = +0; _iter != _ITER; ++_iter)
         {
             real_type _wmov;
             real_type _scal = _SCAL;

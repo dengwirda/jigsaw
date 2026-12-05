@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 21 Nov., 2026
+     * Last updated: 04 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -134,7 +134,7 @@
         _jcfg->_mesh_siz3 = (real_t) _SIZ3 ;
 
         _jcfg->_mesh_snk2 = (real_t) + 1./5. ;
-        _jcfg->_mesh_snk3 = (real_t) + 1./3. ;
+        _jcfg->_mesh_snk3 = (real_t) + 1./3. ; // .33333...
 
         _jcfg->_mesh_eps1 = (real_t) + 5./12.; // .41667...
         _jcfg->_mesh_eps2 = (real_t) + 5./12.;
@@ -148,8 +148,8 @@
 
         _jcfg->_optm_cost = JIGSAW_KERN_AREA_LEN ;
 
-        _jcfg->_optm_beta = (real_t) +1. / 3.; // .33333...
-        _jcfg->_optm_zeta = (real_t) +0.8250 ;
+        _jcfg->_optm_beta = (real_t) +5. /12.; // .41667...
+        _jcfg->_optm_zeta = (real_t) +7. / 8.; // .87500
 
         _jcfg->_optm_qtol = (real_t) +1.E-04 ;
         _jcfg->_optm_qlim = (real_t) +11./12.; // .91667...

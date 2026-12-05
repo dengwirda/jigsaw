@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 30 Nov., 2026
+     * Last updated: 04 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda,
@@ -538,11 +538,11 @@
             real_type _DLIM =
                (real_type) +1.0 - _opts.qtol() ;
 
-            real_type constexpr _TINY = 1.E-02 ;
+            real_type constexpr _TINY = 1.E-03 ;
 
-            _QMOV = std::max(_QMOV, std::min(
+            _QMOV = std::max( _QMOV, std::min(
                 1., _QLIM + _TINY * (_iter - 1)));
-            _DMOV = std::max(_DMOV, std::min(
+            _DMOV = std::max( _DMOV, std::min(
                 1., _DLIM + _TINY * (_iter - 1)));
 
     /*------------------------------ 1. CELL GEOM. PASSES */
