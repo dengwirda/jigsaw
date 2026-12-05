@@ -35,7 +35,7 @@
  *
 ------------------------------------------------------------
  *
- * Last updated: 02 Dec., 2026
+ * Last updated: 04 Dec., 2026
  *
  * Copyright 2013-2026
  * Darren Engwirda
@@ -552,8 +552,8 @@
         if (_tend <= _head) return ;
 
     //  fast midpoint-split criteria
-        real_type constexpr BALANCE = 0.250;
-        real_type constexpr OVERLAP = 0.125;
+        double constexpr BALANCE = 0.375 ;
+        double constexpr OVERLAP = 0.125 ;
 
         this->_root = &this->_rdat ;
         this->_root->_size = +0 ;
@@ -782,6 +782,7 @@
             }
 
             this->_size += +2 ;
+
             _pnod->_hptr = _pptr ;
             _pnod->_lptr = _ndat ;
             _rnod->_hptr = _rptr ;
