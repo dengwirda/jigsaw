@@ -132,11 +132,14 @@
         ball_list &_bscr,
         char_type  _kind,
         iptr_type  _pass,
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
         __unreferenced ( _geom ) ;
         __unreferenced ( _opts ) ;
+        __unreferenced ( _star ) ;
 
         if (_mesh._tria.
              node(_npos)->feat()==hard_feat)
@@ -180,11 +183,13 @@
         iptr_type  _tpos ,
         edat_list &_eset ,
         escr_list &_escr ,
-        typename
-    mesh_type::edge_list & _edge_test ,
+         typename
+        mesh_type ::edge_list & _edge_test ,
         iptr_type &_nedg ,
         iptr_type &_ndup ,
         iptr_type  _pass ,
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
@@ -268,7 +273,7 @@
                     _geom, _hfun, _mesh,
                     _fdat. _tadj,
                     _fdat. _eadj,
-                    _opts, _cdat,
+                    _opts, _cdat, _star,
                     _fdat. _part,
                     _feat, _topo,
                     _fdat. _kind,
@@ -312,12 +317,14 @@
         iptr_type &_sign ,
         tdat_list &_tset ,
         tscr_list &_tscr ,
-        typename
-    mesh_type::edge_list & _eadj ,
-        /* typename
-    mesh_type::tria_list & _tria_test , */
+         typename
+        mesh_type ::edge_list & _eadj ,
+    /*   typename
+        mesh_type ::tria_list & _tria_test , */
         iptr_type &_ntri ,
         iptr_type  _pass ,
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
@@ -365,7 +372,7 @@
             mesh_pred::tria_cost (
                     _geom, _hfun, _mesh, _eadj,
                     _tdat. _tadj,
-                    _opts, _cdat,
+                    _opts, _cdat, _star,
                     _tdat. _part,
                     _tdat. _kind);
 
@@ -455,6 +462,8 @@
         iptr_type  _pass ,
         mode_type  _dim0 ,      // lo rDT dim. to examine
         mode_type  _dim1 ,      // hi rDT dim. to examine
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
@@ -495,7 +504,7 @@
 
                 init_ball( _mesh, _geom, _hfun,
                    *_iter, _bdat, _bscr,
-                           _kind, _pass, _opts) ;
+                    _kind, _pass, _star, _opts) ;
             }
         }
     /*------------- push any new restricted edges created */
@@ -518,8 +527,8 @@
             {
                 push_edge( _mesh, _geom, _hfun,
                    *_iter, _edat, _escr,
-                           _mesh. _etwo,
-                    _nedg, _ndup, _pass, _opts) ;
+                    _mesh. _etwo, _nedg, 
+                    _ndup, _pass, _star, _opts) ;
             }
             }
         }
@@ -550,7 +559,8 @@
 
                 push_tria( _mesh, _geom, _hfun,
                    *_iter, _sign, _tdat, 
-                    _tscr, _eadj, _ntri, _pass, _opts) ;
+                    _tscr, _eadj, 
+                    _ntri, _pass, _star, _opts) ;
             }
             }
         }

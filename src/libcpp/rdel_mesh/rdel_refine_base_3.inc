@@ -230,6 +230,9 @@
             _ttic = _time.now() ;
         #   endif//__use_timers
         
+            typename mesh_type::star_node
+                _star( _node, _tdim) ; // pass feat. dims
+
             push_rdel( _geom, _hfun,
                 _mesh,  true, _nnew, _tnew ,
                 _escr, _ecav,
@@ -237,7 +240,7 @@
                 _tscr, _tcav,
                 _bscr, _bcav, _sign, _pass ,
                    null_mode,
-                _mode, _args ) ;
+                _mode, _star, _args) ;
 
             _mesh._tria.node(
                 _node)->fdim() =  _tdim;

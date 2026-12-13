@@ -63,6 +63,8 @@
         iptr_type  _eadj,
         rdel_opts &_args,
         edge_data &_edat,
+         typename 
+        mesh_type ::star_node & _star ,
         iptr_type &_part,
         char_type &_feat,
         char_type *_topo,
@@ -139,9 +141,9 @@
     //  flag cells "trapped" between boundaries -- having
     //  all nodes on lower dimensional facets...
 
-        bool_type _trap =
-       _mesh._tria.node(_enod[0])->fdim() < 1 &&
-       _mesh._tria.node(_enod[1])->fdim() < 1 ;
+        bool_type _trap = 
+       _star.fdim(_mesh._tria, _enod[0]) < +1 &&
+       _star.fdim(_mesh._tria, _enod[1]) < +1 ;
 
         real_type _scal = 1. + _trap * .1 ;
 
@@ -169,11 +171,13 @@
         geom_type &_geom,
         hfun_type &_hfun,
         mesh_type &_mesh,
-        typename
-    mesh_type::edge_list & _eset,
+         typename
+        mesh_type ::edge_list & _eset ,
         iptr_type  _tpos,
         rdel_opts &_args,
         tria_data &_tdat,
+         typename 
+        mesh_type ::star_node & _star ,
         iptr_type &_part,
         char_type &_kind
         )
@@ -298,13 +302,11 @@
     //  all nodes on lower dimensional facets and with at
     //  least one boundary face.
 
-        bool_type _trap =_nbnd > +0 && _egap &&
-            _mesh._tria.
-        node(_tnod[0])->fdim() < +2 &&
-            _mesh._tria.
-        node(_tnod[1])->fdim() < +2 &&
-            _mesh._tria.
-        node(_tnod[2])->fdim() < +2  ;
+        bool_type _trap = 
+            _nbnd > +0 && _egap && 
+       _star.fdim(_mesh._tria, _tnod[0]) < +2 &&
+       _star.fdim(_mesh._tria, _tnod[1]) < +2 &&
+       _star.fdim(_mesh._tria, _tnod[2]) < +2 ;
 
         real_type _scal = (real_type)(
             +1. + _trap * (_llen[_emax] / _llen[_emin]));

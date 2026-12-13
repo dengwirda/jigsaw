@@ -63,6 +63,8 @@
         iptr_type  _eadj,
         rdel_opts &_args,
         edge_data &_edat,
+         typename 
+        mesh_type ::star_node & _star ,
         iptr_type &_part,
         char_type &_feat,
         char_type *_topo,
@@ -139,9 +141,9 @@
     //  flag cells "trapped" between boundaries -- having
     //  all nodes on lower dimensional facets...
 
-        bool_type _trap =
-       _mesh._tria.node(_enod[0])->fdim() < 1 &&
-       _mesh._tria.node(_enod[1])->fdim() < 1 ;
+        bool_type _trap = 
+       _star.fdim(_mesh._tria, _enod[0]) < +1 &&
+       _star.fdim(_mesh._tria, _enod[1]) < +1 ;
 
         real_type _scal = 1. + _trap * .1 ;
 
@@ -169,12 +171,14 @@
         geom_type &_geom,
         hfun_type &_hfun,
         mesh_type &_mesh,
-        typename
-    mesh_type::edge_list & _eset,
+         typename
+        mesh_type ::edge_list & _eset ,
         iptr_type  _tadj,
         iptr_type  _fadj,
         rdel_opts &_args,
         face_data &_fdat,
+         typename 
+        mesh_type ::star_node & _star ,
         iptr_type &_part,
         char_type &_feat,
         char_type *_topo,
@@ -319,13 +323,11 @@
     //  all nodes on lower dimensional facets and with at
     //  least one boundary face.
 
-        bool_type _trap =_nbnd > +0 && _egap &&
-            _mesh._tria.
-        node(_fnod[0])->fdim() < +2 &&
-            _mesh._tria.
-        node(_fnod[1])->fdim() < +2 &&
-            _mesh._tria.
-        node(_fnod[2])->fdim() < +2  ;
+        bool_type _trap = 
+            _nbnd > +0 && _egap && 
+       _star.fdim(_mesh._tria, _fnod[0]) < +2 &&
+       _star.fdim(_mesh._tria, _fnod[1]) < +2 &&
+       _star.fdim(_mesh._tria, _fnod[2]) < +2 ;
 
         real_type _scal = (real_type)(
             +1. + _trap * (_llen[_emax] / _llen[_emin]));
@@ -393,11 +395,13 @@
         geom_type &_geom,
         hfun_type &_hfun,
         mesh_type &_mesh,
-        typename
-    mesh_type::face_list & _fset,
+         typename
+        mesh_type ::face_list & _fset ,
         iptr_type  _tpos,
         rdel_opts &_args,
         tria_data &_tdat,
+         typename 
+        mesh_type ::star_node & _star ,
         iptr_type &_part,
         char_type &_kind
         )
@@ -511,6 +515,7 @@
 
     /*------------------------- calc. refinement priority */
         iptr_type _nbnd = +0 ;
+        bool_type _egap = +1 ;
 
         __unreferenced(_fset);
 
@@ -548,6 +553,8 @@
             {
                 _nbnd       += +1 ;
                 _tdat._mark -= +1 ;
+
+                if (_emin == _enum) _egap = false ;
             }
         }
     #   endif
@@ -583,45 +590,20 @@
     //  all nodes on lower dimensional facets and with at
     //  least one boundary face.
 
-        bool_type _trap =_nbnd > +0 &&
-            _mesh._tria.
-        node(_tnod[0])->fdim() < +3 &&
-            _mesh._tria.
-        node(_tnod[1])->fdim() < +3 &&
-            _mesh._tria.
-        node(_tnod[2])->fdim() < +3 &&
-            _mesh._tria.
-        node(_tnod[3])->fdim() < +3  ;
+        bool_type _trap = 
+            _nbnd > +0 && _egap && 
+       _star.fdim(_mesh._tria, _tnod[0]) < +3 &&
+       _star.fdim(_mesh._tria, _tnod[1]) < +3 &&
+       _star.fdim(_mesh._tria, _tnod[2]) < +3 &&
+       _star.fdim(_mesh._tria, _tnod[3]) < +3 ;
 
-    //  flag "hard" feature adjacency per cell, to assess
-    //  sharp feature encroachment
+        real_type _scal = (real_type)(
+            +1. + _trap * (_llen[_emax] / _llen[_emin]));
 
-        auto constexpr F = hard_feat ;
-
-        iptr_type _hard =
-           (_mesh._tria.
-        node(_tnod[0])->feat() == F) +
-           (_mesh._tria.
-        node(_tnod[1])->feat() == F) +
-           (_mesh._tria.
-        node(_tnod[2])->feat() == F) +
-           (_mesh._tria.
-        node(_tnod[3])->feat() == F) ;
-
-        real_type _scal = (real_type) +1. ;
-
-        if (_hard <= +1)
-        {
         if (_erat >= _args.rad3() * _scal *
                      _args.rad3() * _scal )
         {
             _kind = mesh::ring_item; return ;
-        }
-
-        if (_nbnd >= +4)
-        {
-            _kind = mesh::ring_item; return ;
-        }
         }
 
     /*------------------------- eval. size func. at _tbal */
@@ -681,7 +663,7 @@
              node(_tnod[3])->pval(0)
             ) ;
 
-        if (_vlen <= _args.vol3() && _hard <= 0)
+        if (_vlen <= _args.vol3() && !_trap)
         {
             _kind = mesh::ring_item; return ;
         }

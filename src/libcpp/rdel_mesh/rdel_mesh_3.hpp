@@ -673,15 +673,17 @@
             }
         }
     /*-------------------- init. restricted triangulation */
+        typename 
+        mesh_type ::star_node _star;
         push_rdel( _geom, _hfun,
             _mesh, _init,
             _nnew, _tnew,
             _escr, _ecav,
             _fscr, _fcav,
             _tscr, _tcav,
-            _bscr, _bcav,
-               -1, _pass,
-            _fdim, _fdim, _opts) ;
+            _bscr, _bcav, 
+        -1, _pass, _fdim, _fdim, 
+            _star, _opts) ;
     }
 
     /*
