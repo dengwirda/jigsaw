@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 07 Nov., 2026
+     * Last updated: 13 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -107,6 +107,8 @@
             iptr_type _fpos
             )
         {
+            bool_type _near = false ;
+
         #   define CLOSEST(_pptr, _qptr)   \
             real_type _dsqr ;       \
             _dsqr = geometry::lensqr_3d (  \
@@ -115,7 +117,7 @@
             if (this->_dist >= _dsqr)   \
             {                       \
                 this->_dist =  _dsqr;   \
-                return true ;       \
+                _near = true;       \
             }                       \
 
     /*--------------------- add if minimise dist. to node */
@@ -150,7 +152,7 @@
                 CLOSEST( _lptr, _nptr )
             }
 
-            return false;
+            return _near;
 
         #   undef CLOSEST
         }
@@ -336,7 +338,8 @@
                     (real_type) +.67 ;
                 continue ;
             }
-            else break ;
+            
+            break ;
         }
 
         return ( _kind ) ;
@@ -406,6 +409,9 @@
 
             _geom.intersect( _hdat, _halo) ;
 
+            _mesh._tria.node(_base)->pval(3) = 
+                +0.5 * _ball->_data._ball[3] ;
+            
             iptr_type _inum  = +0 ;
             for (auto
                 _iter  = _halo._list.head () ;
@@ -415,6 +421,8 @@
     /*--------------------- push nodes + constraint faces */
                 iptr_type _hint = _mesh.
                     _tria. node(_base)->next() ;
+
+                auto constexpr F = hard_feat ;
 
                 real_type  _PPOS[4] ; // weight = 0
                 _PPOS[0] = _iter->pval(0) ;
@@ -433,8 +441,8 @@
                     _mesh._tria.node(
                         _node)->fdim() = 1 ;
 
-                    _mesh._tria.node(
-                        _node)->feat() = 0 ;
+                    _mesh._tria.node( // collar = feature
+                        _node)->feat() = F ;
 
                     _mesh._tria.node(
                         _node)->topo() = 2 ;
@@ -488,6 +496,8 @@
         {
             if ( *_epos == nullptr) continue ;
 
+            auto constexpr F = hard_feat ;
+
             for (auto _edge  = *_epos ;
                 _edge != nullptr;
                 _edge  = _edge->_next )
@@ -523,24 +533,38 @@
             _hdat._nvec[2] = _evec[2] ;
 
             _hdat._rrad =
-                _DTOL * std::sqrt(_ebal[3]) ;
+                _DTOL* std::sqrt(_ebal[3]) ;
 
             real_type _near =
                 _hdat._rrad * _args.near() ;
 
             mesh::filt_all_3d <
                 real_type,
-                iptr_type >  _halo( _near) ;
+                iptr_type  >  _halo(_near) ;
 
-            real_type _junk[3] = { +0. } ;
-
+            real_type _junk[3] = {} ;
             _geom.intersect(_hdat, _junk, _halo) ;
 
+            auto _wpow = +0.5 * _DTOL * _ebal[3] ;
+
+            /*
+            _mesh._tria.node(_inod)->feat () = F ;
+            _mesh._tria.node(_inod)->pval(3) = 
+                std::max(_wpow, 
+            _mesh._tria.node(_inod)->pval(3)) ;
+
+            _mesh._tria.node(_jnod)->feat () = F ;
+            _mesh._tria.node(_jnod)->pval(3) = 
+                std::max(_wpow, 
+            _mesh._tria.node(_jnod)->pval(3)) ;
+            */
+            
             for (auto
                 _iter  = _halo._list.head() ;
                 _iter != _halo._list.tend() ;
               ++_iter  )
             {
+    /*--------------------- push nodes + constraint faces */
                 iptr_type _hint = _mesh.
                     _tria. node(_inod)->next() ;
 
@@ -561,8 +585,8 @@
                     _mesh._tria.node(
                         _node)->fdim() = 2 ;
 
-                    _mesh._tria.node(
-                        _node)->feat() = 0 ;
+                    _mesh._tria.node( // collar = feature
+                        _node)->feat() = F ;
 
                     _mesh._tria.node(
                         _node)->topo() = 2 ;

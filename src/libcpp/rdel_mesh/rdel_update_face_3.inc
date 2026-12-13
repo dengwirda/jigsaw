@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 11 Nov., 2024
+     * Last updated: 11 Dec., 2026
      *
-     * Copyright 2013-2024
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -348,6 +348,8 @@
         fdat_list &_fset ,
         fscr_list &_fscr ,
         typename
+    mesh_type::edge_list & _eadj ,
+        typename
     mesh_type::face_list & _face_test ,
         iptr_type &_nfac ,
         iptr_type &_ndup ,
@@ -438,7 +440,7 @@
             real_type _fbal[ 4] ;
             real_type _sbal[ 4] ;
             mesh_pred::face_cost (
-                    _geom, _hfun, _mesh,
+                    _geom, _hfun, _mesh, _eadj,
                     _fdat. _tadj,
                     _fdat. _fadj,
                     _opts, _cdat,
@@ -485,7 +487,9 @@
         iptr_type &_sign ,
         tdat_list &_tset ,
         tscr_list &_tscr ,
-        /* typename
+        typename
+    mesh_type::face_list & _fadj ,
+    /*  typename
     mesh_type::tria_list & _tria_test , */
         iptr_type &_ntri ,
         iptr_type  _pass ,
@@ -539,7 +543,7 @@
             _tdat._pass =  _pass ;
 
             mesh_pred::tria_cost (
-                    _geom, _hfun, _mesh,
+                    _geom, _hfun, _mesh, _fadj,
                     _tdat. _tadj,
                     _opts, _cdat,
                     _tdat. _part,
@@ -690,6 +694,10 @@
             _mesh._etwo.clear();
             _mesh._etwo.set_slots(_tnew.count() * +6) ;
 
+        //  auto &_nadj = (
+        //  _dim0 <= node_mode && _dim1 >= node_mode)
+        //      ? _mesh._ntwo : _mesh._nset;
+
         //  pragma omp parallel default(shared)
             {
         //  pragma omp for schedule(static)
@@ -711,6 +719,10 @@
             _mesh._ftwo.clear();
             _mesh._ftwo.set_slots(_tnew.count() * +4) ;
 
+            auto &_eadj = (
+            _dim0 <= edge_mode && _dim1 >= edge_mode)
+                ? _mesh._etwo : _mesh._eset;
+
         //  pragma omp parallel default(shared)
             {
         //  pragma omp for schedule(static)
@@ -719,7 +731,7 @@
                     ++_iter  )
             {
                 push_face( _mesh, _geom, _hfun,
-                   *_iter, _fdat, _fscr,
+                   *_iter, _fdat, _fscr, _eadj,
                            _mesh. _ftwo,
                     _nfac, _ndup, _pass, _opts) ;
             }
@@ -731,6 +743,10 @@
         {
         //  _mesh._ttwo.clear();
         //  _mesh._ttwo.set_slots(_tnew.count() * +1) ;
+
+            auto &_fadj = (
+            _dim0 <= face_mode && _dim1 >= face_mode)
+                ? _mesh._ftwo : _mesh._fset;
 
             bool_type _safe = true ;
             if (_dim0 >  +0) _safe = false ;
@@ -747,8 +763,8 @@
                _sign =   (!_safe) ? -1 : _sign;
 
                 push_tria( _mesh, _geom, _hfun,
-                   *_iter, _sign, _tdat, 
-                    _tscr, _ntri, _pass, _opts) ;
+                   *_iter, _sign, _tdat, _tscr,
+                    _fadj, _ntri, _pass, _opts) ;
             }
             }
         }

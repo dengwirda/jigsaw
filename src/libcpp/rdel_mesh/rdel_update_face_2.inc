@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 11 Nov., 2024
+     * Last updated: 11 Dec., 2026
      *
-     * Copyright 2013-2024
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -312,6 +312,8 @@
         iptr_type &_sign ,
         tdat_list &_tset ,
         tscr_list &_tscr ,
+        typename
+    mesh_type::edge_list & _eadj ,
         /* typename
     mesh_type::tria_list & _tria_test , */
         iptr_type &_ntri ,
@@ -361,7 +363,7 @@
             _tdat._pass =  _pass ;
 
             mesh_pred::tria_cost (
-                    _geom, _hfun, _mesh,
+                    _geom, _hfun, _mesh, _eadj,
                     _tdat. _tadj,
                     _opts, _cdat,
                     _tdat. _part,
@@ -503,6 +505,10 @@
             _mesh._etwo.clear();
             _mesh._etwo.set_slots(_tnew.count() * +3) ;
 
+        //  auto &_nadj = (
+        //  _dim0 <= node_mode && _dim1 >= node_mode)
+        //      ? _mesh._ntwo : _mesh._nset;
+
         //  pragma omp parallel default(shared)
             {
         //  pragma omp for schedule(static)
@@ -524,6 +530,10 @@
         //  _mesh._ttwo.clear();
         //  _mesh._ttwo.set_slots(_tnew.count() * +1) ;
 
+            auto &_eadj = (
+            _dim0 <= edge_mode && _dim1 >= edge_mode)
+                ? _mesh._etwo : _mesh._eset;
+
             bool_type _safe = true ;
             if (_dim0 >  +0) _safe = false ;
         //  if (_nedg >= +1) _safe = false ;
@@ -540,7 +550,7 @@
 
                 push_tria( _mesh, _geom, _hfun,
                    *_iter, _sign, _tdat, 
-                    _tscr, _ntri, _pass, _opts) ;
+                    _tscr, _eadj, _ntri, _pass, _opts) ;
             }
             }
         }

@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 29 Dec., 2022
+     * Last updated: 11 Dec., 2026
      *
-     * Copyright 2013-2022
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -94,6 +94,13 @@
     /*--------------------------------- is not restricted */
             return  ;
 
+    /*--------------------------------- weight ortho-rad. */
+        _pmax[2] -= (real_type)1./2. * (
+            _mesh._tria.
+             node(_enod[0])->pval(2) +
+            _mesh._tria.
+             node(_enod[1])->pval(2) ) ;
+
     /*------------------------- eval. surface-disc.-error */
         float _srat = (float)
         geometry::lensqr_2d(_ebal, _pmax) ;
@@ -136,7 +143,7 @@
        _mesh._tria.node(_enod[0])->fdim() < 1 &&
        _mesh._tria.node(_enod[1])->fdim() < 1 ;
 
-        real_type _scal = 1. + _trap * .100 ;
+        real_type _scal = 1. + _trap * .1 ;
 
         if (_eave >= _args.siz1() * _scal *
                      _args.siz1() * _scal ||
@@ -162,6 +169,8 @@
         geom_type &_geom,
         hfun_type &_hfun,
         mesh_type &_mesh,
+        typename
+    mesh_type::edge_list & _eset,
         iptr_type  _tpos,
         rdel_opts &_args,
         tria_data &_tdat,
@@ -169,11 +178,11 @@
         char_type &_kind
         )
     {
-        _kind = mesh::null_item ;
+        _kind =  mesh::null_item;
 
-        _tdat._mark = (iptr_type)+0;
+        _tdat._mark = (iptr_type) +0 ;
 
-        if (_args.dims() < +2) return ;
+        if (_args.dims() < +2) return;
 
     /*--------------------------------- get nodes in tria */
         iptr_type  _tnod[3] = {
@@ -192,6 +201,15 @@
             _tpos, _tbal, _part)  )
     /*--------------------------------- is not restricted */
             return  ;
+
+    /*--------------------------------- weight ortho-rad. */
+        _tbal[2] -= (real_type)1./3. * (
+            _mesh._tria.
+             node(_tnod[0])->pval(2) +
+            _mesh._tria.
+             node(_tnod[1])->pval(2) +
+            _mesh._tria.
+             node(_tnod[2])->pval(2) ) ;
 
     /*--------------------------------- find edge lengths */
         real_type _llen[  +3];
@@ -225,6 +243,9 @@
 
     /*------------------------- calc. refinement priority */
         iptr_type _nbnd = +0 ;
+        bool_type _egap = +1 ;
+
+        __unreferenced(_eset);
 
     #   ifdef __bias_bnds
         for(_enum = +3; _enum-- != +0; )
@@ -238,20 +259,25 @@
 
             algorithms::isort(
                 &_enod[0] , &_enod[2] ,
-                    std::less<iptr_type>()) ;
+                    std::less<iptr_type>());
 
             typename mesh_type::
                      edge_data _edat;
             _edat._node[0] = _enod[0] ;
             _edat._node[1] = _enod[1] ;
 
+            auto N = mesh::null_item;
+
             typename mesh_type::
                      edge_list::
-                 item_type *_eptr = nullptr ;
-            if (_mesh.find_edge(_edat,_eptr))
+                item_type *_eptr = nullptr ;
+            if (_eset.find(_edat,_eptr) &&
+                    _eptr->_data._kind != N)
             {
                 _nbnd       += +1 ;
                 _tdat._mark -= +1 ;
+
+                if (_emin == _enum) _egap = false ;
             }
         }
     #   endif
@@ -282,7 +308,7 @@
     //  all nodes on lower dimensional facets and with at
     //  least one boundary face.
 
-        bool_type _trap =_nbnd > +0 &&
+        bool_type _trap =_nbnd > +0 && _egap &&
             _mesh._tria.
         node(_tnod[0])->fdim() < +2 &&
             _mesh._tria.
@@ -290,15 +316,11 @@
             _mesh._tria.
         node(_tnod[2])->fdim() < +2  ;
 
-        real_type _scal = 1. ;
+        real_type _scal = (real_type)(
+            +1. + _trap * (_llen[_emax] / _llen[_emin]));
 
         if (_erat >= _args.rad2() * _scal *
                      _args.rad2() * _scal )
-        {
-            _kind = mesh::ring_item; return ;
-        }
-
-        if (_nbnd >= +3 )
         {
             _kind = mesh::ring_item; return ;
         }
@@ -332,7 +354,7 @@
         _eave *= (real_type)3./1. ;
 
     /*------------------------- refinement classification */
-        _scal += (real_type)(_trap * 0.100) ;
+        _scal = (real_type)(1.+(_trap * .1));
 
         if (_eave >= _args.siz2() * _scal *
                      _args.siz2() * _scal )

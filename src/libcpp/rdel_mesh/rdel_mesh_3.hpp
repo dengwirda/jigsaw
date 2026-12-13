@@ -815,83 +815,6 @@
         _geom.seed_mesh(_mesh, _hfun, _opts) ;
     }
 
-
-
-
-    __static_call
-    __normal_call void_type init_dual (
-        mesh_type &_mesh
-        )
-    {
-        return;
-
-        real_list _npwr(_mesh._tria._nset.count(), 
-            std::numeric_limits<real_type>::infinity());
-        
-        iptr_list _topo(_mesh._tria._nset.count(), +0) ;
-            
-        for (auto _iter  =
-                  _mesh._eset._lptr.head() ;
-                  _iter !=
-                  _mesh._eset._lptr.tend() ;
-                ++_iter  )
-        {
-            if ( *_iter == nullptr) continue ;
-
-            for (auto _item  = *_iter ;
-                _item != nullptr;
-                _item  = _item->_next )
-            {
-             auto _feat = _item->_data._feat ;
-            if (_feat == mesh::hard_feat ||
-                _feat == mesh::soft_feat ||
-                _feat == mesh::user_feat)
-            {
-             auto _inod = _item->_data._node[0] ;
-             auto _jnod = _item->_data._node[1] ;
-
-             auto _iptr =
-                & _mesh._tria._nset[_inod] ;
-             auto _jptr =
-                & _mesh._tria._nset[_jnod] ;
-
-             auto _lsqr = geometry::lensqr_3d (
-                & _iptr->pval( 0),
-                & _jptr->pval( 0)) ;
-
-            _lsqr*= std::pow(2./3., 2) ;
-
-            _npwr[_inod] = 
-                std::min(_lsqr, _npwr[_inod]) ;
-            _topo[_inod] += 1 ;
-
-            _npwr[_jnod] = 
-                std::min(_lsqr, _npwr[_jnod]) ;
-            _topo[_jnod] += 1 ;
-            }
-            }
-        }
-
-        iptr_type _npos  = +0 ;
-        for (auto _iter  = _topo.head() ;
-                  _iter != _topo.tend() ;
-                ++_iter, ++_npos)
-        {
-            if ( *_iter != +0 )
-            {
-             real_type _ppos[4] = {
-            _mesh._tria.node(_npos)->pval(0),
-            _mesh._tria.node(_npos)->pval(1),
-            _mesh._tria.node(_npos)->pval(2),
-                 _npwr[_npos] } ;
-            
-            _mesh._tria.update(_ppos, _npos);
-            }
-        }
-
-    }
-
-
     /*
     --------------------------------------------------------
      * RDEL-MESH: build an rDT mesh in R^3.
@@ -1206,8 +1129,6 @@
                 {
                 _irDT  = true;   // init. new face in rDT
 
-                init_dual( _mesh) ;
-
                 init_rdel( _geom, _hfun,
                     _mesh,  true,
                     _nnew, _tnew,
@@ -1233,7 +1154,6 @@
             {
         /*------------------------- init. restricted topo */
                 _mode  = ftop_mode ;
-
             }
 
             if (_mode == ftop_mode &&

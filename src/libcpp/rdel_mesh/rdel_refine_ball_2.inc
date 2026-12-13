@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 18 Aug., 2021
+     * Last updated: 13 Dec., 2026
      *
-     * Copyright 2013-2021
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -104,6 +104,8 @@
             iptr_type _fpos
             )
         {
+            bool_type _near = false ;
+
         #   define CLOSEST(_pptr, _qptr)   \
             real_type _dsqr ;       \
             _dsqr = geometry::lensqr_2d (  \
@@ -112,7 +114,7 @@
             if (this->_dist >= _dsqr)   \
             {                       \
                 this->_dist =  _dsqr;   \
-                return true ;       \
+                _near = true;       \
             }                       \
 
     /*--------------------- add if minimise dist. to node */
@@ -141,7 +143,7 @@
                 CLOSEST( _kptr, _nptr )
             }
 
-            return false;
+            return _near;
 
         #   undef CLOSEST
         }
@@ -386,17 +388,6 @@
                 continue ;
             }
             
-            /*
-            if (feat_pred::feat_kind (
-                   &_pdat._pmid[0], 
-                _pred._list, _args) != hard_feat)
-            {
-                _ball._ball[2] *=   // reduce R for FEAT.
-                    (real_type) +.67 ;
-                continue ;
-            }
-            else */
-            
             break ;
         }
 
@@ -461,6 +452,9 @@
 
             _geom.intersect( _hdat, _halo) ;
 
+            _mesh._tria.node(_base)->pval(2) = 
+                +0.5 * _ball->_data._ball[2] ;
+
             iptr_type _inum  = +0 ;
             for (auto
                 _iter  = _halo._list.head () ;
@@ -470,6 +464,8 @@
     /*--------------------- push nodes + constraint faces */
                 iptr_type _hint = _mesh.
                     _tria. node(_base)->next() ;
+
+                auto constexpr F = hard_feat ;
 
                 real_type  _PPOS[3] ; // weight = 0
                 _PPOS[0] = _iter->pval(0) ;
@@ -487,8 +483,8 @@
                     _mesh._tria.node(
                         _node)->fdim() = 1 ;
 
-                    _mesh._tria.node(
-                        _node)->feat() = 0 ;
+                    _mesh._tria.node( // collar = feature
+                        _node)->feat() = F ;
 
                     _mesh._tria.node(
                         _node)->topo() = 2 ;
