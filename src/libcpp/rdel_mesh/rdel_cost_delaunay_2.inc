@@ -308,11 +308,18 @@
        _star.fdim(_mesh._tria, _tnod[1]) < +2 &&
        _star.fdim(_mesh._tria, _tnod[2]) < +2 ;
 
-        real_type _scal = (real_type)(
-            +1. + _trap * (_llen[_emax] / _llen[_emin]));
+        float  constexpr _lam2 = 0.28750f ;
+        float _rbal = (float)_tbal[2] ;
+        float _rad2 = (float)_args.rad2() ;
+        float _rlim = 
+              _rad2 * 
+              _rad2 * (float)_llen[_emin] ;
+        float _rrhs = 
+              _lam2 * (float)_llen[_emax] ;
 
-        if (_erat >= _args.rad2() * _scal *
-                     _args.rad2() * _scal )
+        _rlim = std::max(_rlim, _trap * _rrhs);
+
+        if (_rbal >= _rlim)
         {
             _kind = mesh::ring_item; return ;
         }
@@ -346,6 +353,7 @@
         _eave *= (real_type)3./1. ;
 
     /*------------------------- refinement classification */
+        real_type _scal;
         _scal = (real_type)(1.+(_trap * .1));
 
         if (_eave >= _args.siz2() * _scal *
