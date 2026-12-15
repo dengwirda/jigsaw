@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 13 Dec., 2026
+     * Last updated: 14 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -409,9 +409,14 @@
 
             _geom.intersect( _hdat, _halo) ;
 
-            _mesh._tria.node(_base)->pval(3) = 
-                +0.5 * _ball->_data._ball[3] ;
-            
+            real_type _WPOS[4] = {
+            _mesh._tria.node(_base)->pval(0) , 
+            _mesh._tria.node(_base)->pval(1) ,
+            _mesh._tria.node(_base)->pval(2) ,
+                +0.5 * _ball->_data._ball[3]
+                } ;
+            _mesh._tria.update(_WPOS, _base) ;
+
             iptr_type _inum  = +0 ;
             for (auto
                 _iter  = _halo._list.head () ;
