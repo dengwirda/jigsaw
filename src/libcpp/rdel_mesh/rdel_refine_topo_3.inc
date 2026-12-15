@@ -629,8 +629,6 @@
                 if (_dsqr>= _dmin &&
                     _dsqr<= _best)
                 {
-                    _best = _dsqr ;
-
                     auto _okay = _near == _npos ;
                     if (!_okay)
                     {
@@ -646,6 +644,7 @@
                     if (!_okay) continue;
 
                     _kind =  rdel_opts::offT_kind ;
+                    _best = _dsqr ;
                     _ioff = _iter ;
                 }
             }
