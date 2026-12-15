@@ -181,6 +181,15 @@
         {   return  this->_mesh_rad3 ;
         }
 
+        __inline_call real_type      & lam2 (
+            )
+        {   return  this->_mesh_lam2 ;
+        }
+        __inline_call real_type      & lam3 (
+            )
+        {   return  this->_mesh_lam3 ;
+        }
+
         __inline_call real_type      & off2 (
             )
         {   return  this->_mesh_off2 ;
@@ -310,6 +319,15 @@
         __inline_call real_type const& rad3 (
             ) const
         {   return  this->_mesh_rad3 ;
+        }
+
+        __inline_call real_type const& lam2 (
+            ) const
+        {   return  this->_mesh_lam2 ;
+        }
+        __inline_call real_type const& lam3 (
+            ) const
+        {   return  this->_mesh_lam3 ;
         }
 
         __inline_call real_type const& off2 (

@@ -191,6 +191,11 @@
                 _file << "MESH_RAD3 = " <<
                     _jcfg->_mesh_rad3 << "\n" ;
 
+                _file << "MESH_LAM2 = " <<
+                    _jcfg->_mesh_lam2 << "\n" ;
+                _file << "MESH_LAM3 = " <<
+                    _jcfg->_mesh_lam3 << "\n" ;
+
                 _file << "MESH_OFF2 = " <<
                     _jcfg->_mesh_off2 << "\n" ;
                 _file << "MESH_OFF3 = " <<

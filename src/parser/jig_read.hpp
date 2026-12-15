@@ -588,6 +588,16 @@
             __putREAL(push_mesh_rad3, _stok) ;
                 }
             else
+            if (_stok[0] == "MESH_LAM2")
+                {
+            __putREAL(push_mesh_lam2, _stok) ;
+                }
+            else
+            if (_stok[0] == "MESH_LAM3")
+                {
+            __putREAL(push_mesh_lam3, _stok) ;
+                }
+            else
             if (_stok[0] == "MESH_OFF2")
                 {
             __putREAL(push_mesh_off2, _stok) ;

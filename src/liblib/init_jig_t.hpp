@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 04 Dec., 2026
+     * Last updated: 14 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -117,6 +117,9 @@
 
         _jcfg->_mesh_rad2 = (real_t) +1.05 ;
         _jcfg->_mesh_rad3 = (real_t) +2.05 ;
+
+        _jcfg->_mesh_lam2 = (real_t) +0.51875;
+        _jcfg->_mesh_lam3 = (real_t) +0.68750;
 
         _jcfg->_mesh_off2 = (real_t) +0.90 ;
         _jcfg->_mesh_off3 = (real_t) +1.10 ;

@@ -310,6 +310,24 @@
 
     /*
     --------------------------------------------------------
+     * MESH_LAM2 - {default = 0.275} anisotropic radius-
+     * diameter ratio for 2-tria elements.
+    --------------------------------------------------------
+     */
+
+        real_t                  _mesh_lam2 ;
+
+    /*
+    --------------------------------------------------------
+     * MESH_LAM3 - {default = 0.500} anisotropic radius-
+     * diameter ratio for 3-tria elements.
+    --------------------------------------------------------
+     */
+
+        real_t                  _mesh_lam3 ;
+
+    /*
+    --------------------------------------------------------
      * MESH_SIZ1 - {default=4/3+eps} h(x)-based refinement
      * multiplier for 1-dimensional elements. Edges are
      * refined if they are locally larger than SIZ1 * h(x).
