@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 11 Nov., 2026
+     * Last updated: 14 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -310,8 +310,9 @@
 
     /*
     --------------------------------------------------------
-     * MESH_LAM2 - {default = 0.275} anisotropic radius-
-     * diameter ratio for 2-tria elements.
+     * MESH_LAM2 - {default = 0.51875} anisotropic radius-
+     * diameter ratio for 2-tria elements. Set as zero to
+     * disallow anisotropic cells. 
     --------------------------------------------------------
      */
 
@@ -319,8 +320,9 @@
 
     /*
     --------------------------------------------------------
-     * MESH_LAM3 - {default = 0.500} anisotropic radius-
-     * diameter ratio for 3-tria elements.
+     * MESH_LAM3 - {default = 0.68750} anisotropic radius-
+     * diameter ratio for 3-tria elements. Set as zero to
+     * disallow anisotropic cells.
     --------------------------------------------------------
      */
 
