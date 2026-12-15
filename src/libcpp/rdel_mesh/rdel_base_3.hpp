@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 12 Jul., 2021
+     * Last updated: 14 Dec., 2026
      *
-     * Copyright 2013-2021
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -468,6 +468,12 @@
 
     /*--------------------------- size loc. neighbourhood */
         real_type _radj  = (real_type)+.0 ;
+        real_type _lmin = 
+                 geometry::lensqr_3d (
+           &_mesh._tria.node(
+                _enod[0])->pval(0),
+           &_mesh._tria.node(
+                _enod[1])->pval(0)) ;
 
         for (auto _tpos  = _tset.head();
                   _tpos != _tset.tend();
@@ -504,7 +510,8 @@
         auto _iful = _pred._list.tend() ;
         auto _imax = _pred._list.tend() ;
 
-        real_type _RTOL  = _rEPS*_radj;
+        real_type _RTOL  = 
+            _rEPS * std::min(_radj, _lmin) ;
 
         real_type _dmax  =
        -std::numeric_limits<real_type>::infinity() ;
@@ -779,6 +786,19 @@
     /*--------------------------- size loc. neighbourhood */
         real_type _radj = (real_type)+.0 ;
 
+        auto _ipos = &_mesh.
+            _tria.node(_fnod[0])->pval(0);
+        auto _jpos = &_mesh.
+            _tria.node(_fnod[1])->pval(0);
+        auto _kpos = &_mesh.
+            _tria.node(_fnod[2])->pval(0);
+
+        real_type _lmin = std::min({
+        geometry::lensqr_3d(_ipos, _jpos),
+        geometry::lensqr_3d(_jpos, _kpos),
+        geometry::lensqr_3d(_kpos, _ipos)
+            } ) ;
+
         _radj += geometry::lensqr_3d (
            &_mesh._tria.tria(_tadj)->circ(0),
            &_mesh._tria.node(
@@ -843,7 +863,8 @@
         auto _iful = _pred._list.tend() ;
         auto _imax = _pred._list.tend() ;
 
-        real_type _RTOL  = _rEPS*_radj;
+        real_type _RTOL  = 
+            _rEPS * std::min(_radj, _lmin) ;
 
         real_type _dmax  =
        -std::numeric_limits<real_type>::infinity() ;
