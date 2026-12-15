@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 11 Dec., 2026
+     * Last updated: 14 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -253,7 +253,8 @@
 
     /*------------------------- calc. refinement priority */
         iptr_type _nbnd = +0 ;
-        bool_type _egap = +1 ;
+        bool_type _link = +1 ;       // across narrow gap
+        bool_type _span = +0 ;       // on lower-dim node
 
         __unreferenced(_eset);
 
@@ -266,6 +267,11 @@
             face_node(_enod, _enum, 2, 1);
             _enod[ +0] = _fnod[_enod[+0]];
             _enod[ +1] = _fnod[_enod[+1]];
+
+            iptr_type _fdim[ +2] = {
+            _star.fdim(_mesh._tria, _enod[0]) ,
+            _star.fdim(_mesh._tria, _enod[1]) ,
+                } ;
 
             algorithms::isort(
                 &_enod[0] , &_enod[2] ,
@@ -287,7 +293,12 @@
                 _nbnd       += +1 ;
                 _fdat._mark -= +1 ;
 
-                if (_emin == _enum) _egap = false ;
+                if (_emin == _enum)
+                {
+                    _link = false ;
+                    _span =_fdim[0] < 1 &&
+                           _fdim[1] < 1 ;
+                }
             }
         }
     #   endif
@@ -323,24 +334,22 @@
     //  all nodes on lower dimensional facets and with at
     //  least one boundary face.
 
-        bool_type _trap = 
-            _nbnd > +0 && _egap && 
-       _star.fdim(_mesh._tria, _fnod[0]) < +2 &&
-       _star.fdim(_mesh._tria, _fnod[1]) < +2 &&
-       _star.fdim(_mesh._tria, _fnod[2]) < +2 ;
+        bool_type _trap = (
+           (_nbnd >= 1 && _link) ||
+           (_nbnd >= 2 && _span))&& 
+       _star.fdim(_mesh._tria, _fnod[0]) < 2 &&
+       _star.fdim(_mesh._tria, _fnod[1]) < 2 &&
+       _star.fdim(_mesh._tria, _fnod[2]) < 2;
 
-        float  constexpr _lam2 = 0.28750f ;
-        float _rbal = (float)_pmax[3] ;
-        float _rad2 = (float)_args.rad2() ;
-        float _rlim = 
-              _rad2 * 
-              _rad2 * (float)_llen[_emin] ;
-        float _rrhs = 
-              _lam2 * (float)_llen[_emax] ;
+        real_type _lam2 = _args.lam2() ;
+        real_type _rad2 = _args.rad2() ;
+        real_type _rlim = 
+                  _rad2 * _rad2 * _llen[_emin];
+        real_type _rrhs = 
+                  _lam2 * _lam2 * _llen[_emax];
 
-        _rlim = std::max(_rlim, _trap * _rrhs);
-
-        if (_rbal >= _rlim)
+        if (_pmax[3] >= 
+                std::max(_rlim, _trap * _rrhs))
         {
             _kind = mesh::ring_item; return ;
         }

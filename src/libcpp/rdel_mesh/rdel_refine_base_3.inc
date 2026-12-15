@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 01 Sept., 2021
+     * Last updated: 11 Dec., 2026
      *
-     * Copyright 2013-2021
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
