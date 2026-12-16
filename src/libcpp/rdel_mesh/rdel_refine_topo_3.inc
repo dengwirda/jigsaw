@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 14 Dec., 2026
+     * Last updated: 17 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -1081,6 +1081,16 @@
             _bcav , _bscr, _hint,
             _tdim , _pass, _args) ;
 
+    /*------------------------- test & requeue after push */
+        if(!_tnew.empty() && _emrk[_npos] <= -1)
+        {
+             node_data _ndat;
+            _ndat._node[0] = _npos ;
+            _ndat._pass  =   _pass ;
+            _emrk[_npos] = +1 ;
+            _etpq.push(_ndat) ;
+        }
+
         return ( _kind ) ;
     }
 
@@ -1246,6 +1256,16 @@
             _tcav , _tscr,
             _bcav , _bscr, _hint,
             _tdim , _pass, _args) ;
+
+    /*------------------------- test & requeue after push */
+        if(!_tnew.empty() && _fmrk[_npos] <= -1)
+        {
+             node_data _ndat;
+            _ndat._node[0] = _npos ;
+            _ndat._pass  =   _pass ;
+            _fmrk[_npos] = +1 ;
+            _ftpq.push(_ndat) ;
+        }
 
         return ( _kind ) ;
     }
