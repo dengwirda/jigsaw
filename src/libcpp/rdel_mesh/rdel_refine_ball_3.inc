@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 14 Dec., 2026
+     * Last updated: 17 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -85,76 +85,38 @@
         {
     /*--------------------- find adj. set of tria-to-node */
         public  :
-
         typedef typename
             mesh_type::tria_type tria_type ;
 
         public  :
-            real_type _dist =
-                std::numeric_limits
-                    <real_type>::infinity();
-
-            iptr_type _npos ;
+            iptr_type _base ;
 
         public  :
         __inline_call node_pred (
             iptr_type _nsrc
-            ) : _npos(_nsrc) {}
-    /*--------------------- find adj. set of tria-to-node */
+            ) : _base(_nsrc) {}
+
         __inline_call bool_type operator() (
             tria_type&_tria ,
             iptr_type _tpos ,
             iptr_type _fpos
             )
         {
-            bool_type _near = false ;
-
-        #   define CLOSEST(_pptr, _qptr)   \
-            real_type _dsqr ;       \
-            _dsqr = geometry::lensqr_3d (  \
-               &_pptr->pval(0),     \
-               &_qptr->pval(0)) ;   \
-            if (this->_dist >= _dsqr)   \
-            {                       \
-                this->_dist =  _dsqr;   \
-                _near = true;       \
-            }                       \
-
-    /*--------------------- add if minimise dist. to node */
-             auto _nptr =
-            _tria .node( this->_npos ) ;
-
-             auto _iptr = _tria.node(
-            _tria .tria(_tpos)->node(0)) ;
-             auto _jptr = _tria.node(
-            _tria .tria(_tpos)->node(1)) ;
-             auto _kptr = _tria.node(
-            _tria .tria(_tpos)->node(2)) ;
-             auto _lptr = _tria.node(
-            _tria .tria(_tpos)->node(3)) ;
+    /*--------------------- push if tria. in star of node */
+            auto _cell = _tria.tria(_tpos) ;
 
             __unreferenced(_fpos) ;
 
-            if (_iptr != _nptr)
-            {
-                CLOSEST( _iptr, _nptr )
-            }
-            if (_jptr != _nptr)
-            {
-                CLOSEST( _jptr, _nptr )
-            }
-            if (_kptr != _nptr)
-            {
-                CLOSEST( _kptr, _nptr )
-            }
-            if (_lptr != _nptr)
-            {
-                CLOSEST( _lptr, _nptr )
-            }
+            if (_cell->node( +0) == _base)
+                 return true ;
+            if (_cell->node( +1) == _base)
+                 return true ;
+            if (_cell->node( +2) == _base)
+                 return true ;
+            if (_cell->node( +3) == _base)
+                 return true ;
 
-            return _near;
-
-        #   undef CLOSEST
+            return false;
         }
         } ;
 
