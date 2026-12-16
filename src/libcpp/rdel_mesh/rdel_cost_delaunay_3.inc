@@ -330,6 +330,7 @@
 
         real_type _lam2 = _args.lam2() ;
         real_type _rad2 = _args.rad2() ;
+
         real_type _rlim = 
                   _rad2 * _rad2 * _llen[_emin];
         real_type _rrhs = 
@@ -518,8 +519,8 @@
         }
 
     /*------------------------- calc. refinement priority */
+        real_type _bal2 =  0 ;
         iptr_type _nbnd = +0 ;
-        bool_type _egap = +1 ;
 
         __unreferenced(_fset);
 
@@ -548,6 +549,7 @@
             _fdat._node[2] = _fnod[2] ;
 
             auto N = mesh::null_item;
+            auto Y = mesh::good_item;
 
             typename mesh_type::
                      face_list::
@@ -555,6 +557,10 @@
             if (_fset.find(_fdat,_fptr) &&
                     _fptr->_data._kind != N)
             {
+                if (_fptr->_data._kind == Y)
+                    _bal2 = std::max(
+                        _bal2, _frad[_fnum]) ;
+
                 _nbnd       += +1 ;
                 _tdat._mark -= +1 ;
             }
@@ -572,22 +578,43 @@
 
     //  flag cells "trapped" between boundaries -- having
     //  all nodes on lower dimensional facets and with at
-    //  least one boundary face.
+    //  least one "boundary-spanning" condition in effect
 
-        bool_type _trap = 
-            _nbnd > +0 && _egap && 
-       _star.fdim(_mesh._tria, _tnod[0]) < +3 &&
-       _star.fdim(_mesh._tria, _tnod[1]) < +3 &&
-       _star.fdim(_mesh._tria, _tnod[2]) < +3 &&
-       _star.fdim(_mesh._tria, _tnod[3]) < +3 ;
+        bool_type _trap = false ;
+        bool_type _skin =
+       _star.fdim(_mesh._tria, _tnod[0]) < 3 &&
+       _star.fdim(_mesh._tria, _tnod[1]) < 3 &&
+       _star.fdim(_mesh._tria, _tnod[2]) < 3 &&
+       _star.fdim(_mesh._tria, _tnod[3]) < 3;
 
-        real_type _scal = (real_type)(
-            +1. + _trap * (_llen[_emax] / _llen[_emin]));
+        real_type _lam3 = _args.lam3() ;
+        real_type _rad3 = _args.rad3() ;
+        real_type _siz3 = _args.siz3() ;
 
-        if (_erat >= _args.rad3() * _scal *
-                     _args.rad3() * _scal )
+        real_type _rtri = _tbal[3];
+        real_type _rlim = 
+                  _rad3 * _rad3 * _llen[_emin];
+        real_type _rrhs = 
+                  _lam3 * _lam3 * _llen[_emax];
+
+        auto thin_test = [&]() -> bool_type
         {
-            _kind = mesh::ring_item; return ;
+            if(!_skin || _lam3<= 0) return false;
+
+            real_type _lmin = _llen [_emin] ;
+            return base_type::thin_tria(
+                _mesh, _fset, _star, _tpos,
+                _tnod, _nbnd, _llen, 
+                _lmin, _rtri, _rrhs, _bal2) ;
+        } ;
+
+        if (_rtri >= _rlim)
+        {
+            _trap = thin_test() ;
+            if(!_trap)
+            {
+                _kind = mesh::ring_item; return ;
+            }
         }
 
     /*------------------------- eval. size func. at _tbal */
@@ -624,15 +651,19 @@
         _eave *= (real_type)8./3. ;
 
     /*------------------------- refinement classification */
-        _scal = (real_type)(1.+(_trap * .1));
-
-        if (_eave >= _args.siz3() * _scal *
-                     _args.siz3() * _scal )
+        if (_eave >= _siz3 * _siz3)
         {
-            _kind = mesh::ring_item; return ;
+            real_type constexpr  _scal = 1.1;
+            if (_eave >= _scal * _siz3 * 
+                         _scal * _siz3 ||
+              !(_trap ||  thin_test()) )
+            {
+                _kind = mesh::ring_item; return ;
+            }
+            _trap = true ;
         }
 
-        _tdat._mark += +4 ;
+        _tdat._mark += 4 ;
 
     /*------------------------- eval. vol.--length metric */
         real_type _vlen =

@@ -290,6 +290,199 @@
 
     /*
     --------------------------------------------------------
+     * TEST-SPAN: return kind of span for [a,b].
+    --------------------------------------------------------
+     */
+
+    enum span_kind :    unsigned char { 
+        unchecked_edge, 
+         internal_edge,
+         external_edge, 
+        supported_edge} ;
+
+    real_type  static constexpr _beta = +1.05 ;
+
+    __static_call
+    __normal_call span_kind test_span (
+        mesh_type &_mesh,
+         typename 
+        mesh_type ::face_list & _face ,
+        iptr_type  _tpos, 
+        iptr_type  _anod, 
+        iptr_type  _bnod,
+        bool_type  _need, 
+        real_type  _rsqr
+        )
+    {
+        span_kind _kind = internal_edge ;
+        iptr_type _cell = _tpos ;
+        iptr_type _head = -1 ;
+        do
+        {
+            auto _tet = _mesh._tria.tria(_cell) ;
+            iptr_type _sub[4], _exit ;
+            for (_exit = 0; _exit < 4; ++_exit)
+            {
+                if (_exit == _head) continue ;
+
+                mesh_type::tria_type::tria_type::
+                face_node(_sub, _exit, 3, 2) ;
+
+                auto _opp  = _tet->node(_sub[3]);
+                if ( _opp != _anod && 
+                     _opp != _bnod) break;
+            }
+            if (_exit == 4) return _kind ;
+
+            iptr_type _kpos = 0 ;
+            while (_tet->node(_sub[_kpos]) == _anod ||
+                   _tet->node(_sub[_kpos]) == _bnod)
+                _kpos += 1;
+
+            auto _cnod = _tet->node(_sub[_kpos]) ;
+
+            typename mesh_type::face_data _key;
+            _key._node[0] = _anod ;
+            _key._node[1] = _bnod ;
+            _key._node[2] = _cnod ;
+
+            auto _hptr = &_key._node[0] + 0 ;
+            auto _tptr = &_key._node[0] + 3 ;
+            algorithms::isort(
+                _hptr, _tptr, std::less<iptr_type>());
+
+            typename mesh_type::face_list::
+                     item_type *_ptr = nullptr;
+            if(!_face.find(_key, _ptr) && 
+                    &_face != &_mesh._fset)
+                _mesh._fset.find (_key, _ptr) ;
+
+            if (_ptr && 
+                _ptr->_data._kind != mesh::null_item)
+            {
+            if (!_need) return external_edge;
+
+            _kind = external_edge ;
+            if (_ptr->_data._kind == mesh::good_item)
+            {
+                real_type _ball[4] ;
+                geometry::perp_ball_3d(_ball,
+                   &_mesh._tria.
+                     node(_anod)->pval(0),
+                   &_mesh._tria.
+                     node(_bnod)->pval(0),
+                   &_mesh._tria.
+                     node(_cnod)->pval(0)
+                    )  ;
+                if (_rsqr < _beta * _beta * _ball[3])
+                    return supported_edge ;
+            }
+            }
+
+            iptr_type  _next, _mark;
+            _mesh._tria.find_pair(
+                _cell, _next, _exit, _head, _mark) ;
+
+            _cell = _next ;
+        }
+        while (_cell != _tpos && 
+               _cell != _mesh._tria.null_flag()) ;
+
+        return _kind  ;
+    }
+
+    /*
+    --------------------------------------------------------
+     * THIN-TRIA: TRUE if trapped in a thin gap. 
+    --------------------------------------------------------
+     */
+
+    __static_call
+    __normal_call bool_type thin_tria (
+        mesh_type &_mesh,
+         typename 
+        mesh_type ::face_list & _face ,
+         typename 
+        mesh_type ::star_node & _star ,
+        iptr_type  _tpos, 
+        iptr_type *_tnod,
+        iptr_type  _nbnd, 
+        real_type *_llen,
+        real_type  _lmin, 
+        real_type  _rsqr,
+        real_type  _dlim, 
+        real_type  _bal2
+        )
+    {
+        bool_type _full = _nbnd != 0;
+        bool_type _need = !_full && _rsqr >= _dlim ;
+
+        span_kind _cache[4][4] = {} ;
+        auto edge = [&](iptr_type _i, iptr_type _j)
+        {
+            if (_j < _i) std::swap(_i, _j) ;
+            auto &_kind = _cache[_i][_j] ;
+            if (_kind == unchecked_edge)
+            {
+                _kind = test_span(
+                    _mesh, _face, _tpos,
+                _tnod[_i], _tnod[_j], _need, _rsqr) ;
+            }
+            return _kind ;
+        } ;
+
+    //  test min edges until one links across a gap
+        auto link = [&]() -> bool_type
+        {
+            for(auto _epos = 0; _epos < 6; ++_epos)
+            {
+                if (_llen[_epos] != _lmin) continue ;
+
+                iptr_type _ij[4] ;
+                mesh_type::tria_type::tria_type::
+                    face_node(_ij, _epos, 3, 1);
+
+                auto _i = _ij[0] ;
+                auto _j = _ij[1] ;
+                iptr_type _fd[2] = {
+               _star.fdim(_mesh._tria, _tnod[_i]) ,
+               _star.fdim(_mesh._tria, _tnod[_j])
+                    } ;
+                bool_type _span = _fd[0] < +2 &&
+                                  _fd[1] < +2  ;
+
+                if (_span || 
+                     edge(_i, _j) == internal_edge)
+                    return true ;
+            }
+            return false ;
+        } ;
+
+    //  3+1 case: cell adj. to >= 1 restricted face
+        if (_full)
+        {
+            real_type  _rlim = std:: max(
+                _dlim, _beta * _beta * _bal2) ;
+
+            return _rsqr < _rlim && link() ;
+        }
+
+    //  2+2 case: two opposite edges on the surface
+        if (!link()) return false ;
+        auto join = [&](iptr_type _i, iptr_type _j)
+        {
+            auto _s = edge(_i, _j);
+            return _need ? _s == supported_edge
+                         : _s !=  internal_edge  ;
+        } ;
+
+        return ( (join(+0, +1) && join(+2, +3)) ||
+                 (join(+0, +2) && join(+1, +3)) ||
+                 (join(+0, +3) && join(+1, +2)) );
+    }
+
+    /*
+    --------------------------------------------------------
      * EDGE-BALL: calc. edge-based circumballs.
     --------------------------------------------------------
      */
