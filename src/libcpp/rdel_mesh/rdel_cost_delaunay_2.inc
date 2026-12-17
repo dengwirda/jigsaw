@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 14 Dec., 2026
+     * Last updated: 17 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -322,11 +322,12 @@
 
         real_type _lam2 = _args.lam2() ;
         real_type _rad2 = _args.rad2() ;
-
         real_type _rlim = 
                   _rad2 * _rad2 * _llen[_emin];
         real_type _rrhs = 
                   _lam2 * _lam2 * _llen[_emax];
+
+    //  assess combined iso/anisotropic quality threshold
 
         if (_tbal[2] >= 
                 std::max(_rlim, _trap * _rrhs))

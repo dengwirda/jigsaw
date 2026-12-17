@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 14 Dec., 2026
+     * Last updated: 17 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -308,8 +308,10 @@
             _fdat._mark += +1 ;
 
     /*------------------------- eval. surface-disc.-error */
-        float _srat = (float)
+        real_type _dsdb = 
         geometry::lensqr_3d(_tbal, _pmax) ;
+
+        float _srat = (float)_dsdb ;
 
     /*------------------------- eval. radius--edge ratios */
         float _prat = (float) (
@@ -348,6 +350,16 @@
                   _rad2 * _rad2 * _llen[_emin];
         real_type _rrhs = 
                   _lam2 * _lam2 * _llen[_emax];
+
+    //  don't allow surface offset to prevent anisotropic
+    //  thin-feature acceptance
+        
+        if (_trap && _lam2 > (real_type)+0.)
+        {
+            _rrhs += _dsdb ;
+        }
+
+    //  assess combined iso/anisotropic quality threshold
 
         if (_pmax[3] >= 
                 std::max(_rlim, _trap * _rrhs))
@@ -627,6 +639,8 @@
                   _rad3 * _rad3 * _llen[_emin];
         real_type _rrhs = 
                   _lam3 * _lam3 * _llen[_emax];
+
+    //  assess combined iso/anisotropic quality threshold
 
         auto thin_test = [&]() -> bool_type
         {
