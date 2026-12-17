@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 01 Sept., 2021
+     * Last updated: 11 Dec., 2026
      *
-     * Copyright 2013-2021
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -230,6 +230,9 @@
             _ttic = _time.now() ;
         #   endif//__use_timers
         
+            typename mesh_type::star_node
+                _star( _node, _tdim) ; // pass feat. dims
+
             push_rdel( _geom, _hfun,
                 _mesh,  true, _nnew, _tnew ,
                 _escr, _ecav,
@@ -237,7 +240,7 @@
                 _tscr, _tcav,
                 _bscr, _bcav, _sign, _pass ,
                    null_mode,
-                _mode, _args ) ;
+                _mode, _star, _args) ;
 
             _mesh._tria.node(
                 _node)->fdim() =  _tdim;

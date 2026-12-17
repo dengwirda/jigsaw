@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 29 Dec., 2022
+     * Last updated: 17 Dec., 2026
      *
-     * Copyright 2013-2022
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -63,6 +63,8 @@
         iptr_type  _eadj,
         rdel_opts &_args,
         edge_data &_edat,
+         typename 
+        mesh_type ::star_node & _star ,
         iptr_type &_part,
         char_type &_feat,
         char_type *_topo,
@@ -93,6 +95,13 @@
             _feat, _topo, _part)  )
     /*--------------------------------- is not restricted */
             return  ;
+
+    /*--------------------------------- weight ortho-rad. */
+        _pmax[2] -= (real_type)1./2. * (
+            _mesh._tria.
+             node(_enod[0])->pval(2) +
+            _mesh._tria.
+             node(_enod[1])->pval(2) ) ;
 
     /*------------------------- eval. surface-disc.-error */
         float _srat = (float)
@@ -132,11 +141,11 @@
     //  flag cells "trapped" between boundaries -- having
     //  all nodes on lower dimensional facets...
 
-        bool_type _trap =
-       _mesh._tria.node(_enod[0])->fdim() < 1 &&
-       _mesh._tria.node(_enod[1])->fdim() < 1 ;
+        bool_type _trap = 
+       _star.fdim(_mesh._tria, _enod[0]) < +1 &&
+       _star.fdim(_mesh._tria, _enod[1]) < +1 ;
 
-        real_type _scal = 1. + _trap * .100 ;
+        real_type _scal = 1. + _trap * .1 ;
 
         if (_eave >= _args.siz1() * _scal *
                      _args.siz1() * _scal ||
@@ -162,18 +171,22 @@
         geom_type &_geom,
         hfun_type &_hfun,
         mesh_type &_mesh,
+         typename
+        mesh_type ::edge_list & _eset ,
         iptr_type  _tpos,
         rdel_opts &_args,
         tria_data &_tdat,
+         typename 
+        mesh_type ::star_node & _star ,
         iptr_type &_part,
         char_type &_kind
         )
     {
-        _kind = mesh::null_item ;
+        _kind =  mesh::null_item;
 
-        _tdat._mark = (iptr_type)+0 ;
+        _tdat._mark = (iptr_type) +0 ;
 
-        if (_args.dims() < +2) return ;
+        if (_args.dims() < +2) return;
 
     /*--------------------------------- get nodes in tria */
         iptr_type  _tnod[3] = {
@@ -192,6 +205,15 @@
             _tpos, _tbal, _part)  )
     /*--------------------------------- is not restricted */
             return  ;
+
+    /*--------------------------------- weight ortho-rad. */
+        _tbal[2] -= (real_type)1./3. * (
+            _mesh._tria.
+             node(_tnod[0])->pval(2) +
+            _mesh._tria.
+             node(_tnod[1])->pval(2) +
+            _mesh._tria.
+             node(_tnod[2])->pval(2) ) ;
 
     /*--------------------------------- find edge lengths */
         real_type  _llen[3] ;
@@ -228,34 +250,52 @@
 
     /*------------------------- calc. refinement priority */
         iptr_type _nbnd = +0 ;
+        bool_type _link = +1 ;       // across narrow gap
+        bool_type _span = +0 ;       // on lower-dim node
+
+        __unreferenced(_eset);
 
     #   ifdef __bias_bnds
         for(_enum = +3; _enum-- != +0; )
         {
     /*------------------------- are there bnd-adj. faces? */
-            iptr_type  _enod[ +3];
-            mesh_type::tria_type::
-                tria_type::
+            iptr_type _enod[ +3] ;
+            mesh_type::tria_type::tria_type::
             face_node(_enod, _enum, 2, 1);
             _enod[ +0] = _tnod[_enod[+0]];
             _enod[ +1] = _tnod[_enod[+1]];
 
+            iptr_type _fdim[ +2] = {
+            _star.fdim(_mesh._tria, _enod[0]) ,
+            _star.fdim(_mesh._tria, _enod[1]) ,
+                } ;
+
             algorithms::isort(
                 &_enod[0] , &_enod[2] ,
-                    std::less<iptr_type>()) ;
+                    std::less<iptr_type>());
 
             typename mesh_type::
                      edge_data _edat;
             _edat._node[0] = _enod[0] ;
             _edat._node[1] = _enod[1] ;
 
+            auto N = mesh::null_item;
+
             typename mesh_type::
                      edge_list::
-                 item_type *_eptr = nullptr ;
-            if (_mesh.find_edge(_edat,_eptr))
+                item_type *_eptr = nullptr ;
+            if (_eset.find(_edat,_eptr) &&
+                    _eptr->_data._kind != N)
             {
                 _nbnd       += +1 ;
                 _tdat._mark -= +1 ;
+
+                if (_emin == _enum)
+                {
+                    _link = false ;
+                    _span =_fdim[0] < 1 &&
+                           _fdim[1] < 1 ;
+                }
             }
         }
     #   endif
@@ -273,23 +313,24 @@
     //  all nodes on lower dimensional facets and with at
     //  least one boundary face.
 
-        bool_type _trap =_nbnd > +0 &&
-            _mesh._tria.
-        node(_tnod[0])->fdim() < +2 &&
-            _mesh._tria.
-        node(_tnod[1])->fdim() < +2 &&
-            _mesh._tria.
-        node(_tnod[2])->fdim() < +2  ;
+        bool_type _trap = (
+           (_nbnd >= 1 && _link) ||
+           (_nbnd >= 2 && _span))&& 
+       _star.fdim(_mesh._tria, _tnod[0]) < 2 &&
+       _star.fdim(_mesh._tria, _tnod[1]) < 2 &&
+       _star.fdim(_mesh._tria, _tnod[2]) < 2;
 
-        real_type _scal = 1. ;
+        real_type _lam2 = _args.lam2() ;
+        real_type _rad2 = _args.rad2() ;
+        real_type _rlim = 
+                  _rad2 * _rad2 * _llen[_emin];
+        real_type _rrhs = 
+                  _lam2 * _lam2 * _llen[_emax];
 
-        if (_erat >= _args.rad2() * _scal *
-                     _args.rad2() * _scal )
-        {
-            _kind = mesh::ring_item; return ;
-        }
+    //  assess combined iso/anisotropic quality threshold
 
-        if (_nbnd >= +3 )
+        if (_tbal[2] >= 
+                std::max(_rlim, _trap * _rrhs))
         {
             _kind = mesh::ring_item; return ;
         }
@@ -323,7 +364,8 @@
         _eave *= (real_type)3./1. ;
 
     /*------------------------- refinement classification */
-        _scal += (real_type)(_trap * 0.100) ;
+        real_type _scal;
+        _scal = (real_type)(1.+(_trap * .1));
 
         if (_eave >= _args.siz2() * _scal *
                      _args.siz2() * _scal )

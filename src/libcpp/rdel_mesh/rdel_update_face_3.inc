@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 11 Nov., 2024
+     * Last updated: 11 Dec., 2026
      *
-     * Copyright 2013-2024
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -176,11 +176,14 @@
         ball_list &_bscr,
         char_type  _kind,
         iptr_type  _pass,
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
         __unreferenced ( _geom ) ;
         __unreferenced ( _opts ) ;
+        __unreferenced ( _star ) ;
 
         if (_mesh._tria.
              node(_npos)->feat()==hard_feat)
@@ -226,10 +229,12 @@
         iptr_type  _tpos ,
         edat_list &_eset ,
         escr_list &_escr ,
-        typename
-    mesh_type::edge_list & _edge_test ,
+         typename
+        mesh_type ::edge_list & _edge_test ,
         iptr_type &_nedg ,
         iptr_type  _pass ,
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
@@ -306,7 +311,7 @@
                     _geom, _hfun, _mesh,
                     _edat. _tadj,
                     _edat. _eadj,
-                    _opts, _cdat,
+                    _opts, _cdat, _star,
                     _edat. _part,
                     _edat. _feat,
                     _edat. _topo,
@@ -347,11 +352,15 @@
         iptr_type  _tpos ,
         fdat_list &_fset ,
         fscr_list &_fscr ,
-        typename
-    mesh_type::face_list & _face_test ,
+         typename
+        mesh_type ::edge_list & _eadj ,
+         typename
+        mesh_type ::face_list & _face_test ,
         iptr_type &_nfac ,
         iptr_type &_ndup ,
         iptr_type  _pass ,
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
@@ -438,10 +447,10 @@
             real_type _fbal[ 4] ;
             real_type _sbal[ 4] ;
             mesh_pred::face_cost (
-                    _geom, _hfun, _mesh,
+                    _geom, _hfun, _mesh, _eadj,
                     _fdat. _tadj,
                     _fdat. _fadj,
-                    _opts, _cdat,
+                    _opts, _cdat, _star,
                     _fdat. _part,
                     _feat, _topo,
                     _fdat. _kind,
@@ -485,10 +494,14 @@
         iptr_type &_sign ,
         tdat_list &_tset ,
         tscr_list &_tscr ,
-        /* typename
-    mesh_type::tria_list & _tria_test , */
+         typename
+        mesh_type ::face_list & _fadj ,
+    /*   typename
+        mesh_type ::tria_list & _tria_test , */
         iptr_type &_ntri ,
         iptr_type  _pass ,
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
@@ -539,9 +552,9 @@
             _tdat._pass =  _pass ;
 
             mesh_pred::tria_cost (
-                    _geom, _hfun, _mesh,
+                    _geom, _hfun, _mesh, _fadj,
                     _tdat. _tadj,
-                    _opts, _cdat,
+                    _opts, _cdat, _star,
                     _tdat. _part,
                     _tdat. _kind);
 
@@ -639,6 +652,8 @@
         iptr_type  _pass ,
         mode_type  _dim0 ,      // lo rDT dim. to examine
         mode_type  _dim1 ,      // hi rDT dim. to examine
+         typename 
+        mesh_type ::star_node & _star ,
         rdel_opts &_opts
         )
     {
@@ -680,7 +695,7 @@
 
                 init_ball( _mesh, _geom, _hfun,
                    *_iter, _bdat, _bscr,
-                           _kind, _pass, _opts) ;
+                    _kind, _pass, _star, _opts) ;
             }
         }
     /*------------- push any new restricted edges created */
@@ -689,6 +704,10 @@
         {
             _mesh._etwo.clear();
             _mesh._etwo.set_slots(_tnew.count() * +6) ;
+
+        //  auto &_nadj = (
+        //  _dim0 <= node_mode && _dim1 >= node_mode)
+        //      ? _mesh._ntwo : _mesh._nset;
 
         //  pragma omp parallel default(shared)
             {
@@ -699,8 +718,8 @@
             {
                 push_edge( _mesh, _geom, _hfun,
                    *_iter, _edat, _escr,
-                           _mesh. _etwo,
-                           _nedg, _pass, _opts) ;
+                    _mesh. _etwo,
+                    _nedg, _pass, _star, _opts) ;
             }
             }
         }
@@ -711,6 +730,10 @@
             _mesh._ftwo.clear();
             _mesh._ftwo.set_slots(_tnew.count() * +4) ;
 
+            auto &_eadj = (
+            _dim0 <= edge_mode && _dim1 >= edge_mode)
+                ? _mesh._etwo : _mesh._eset;
+
         //  pragma omp parallel default(shared)
             {
         //  pragma omp for schedule(static)
@@ -719,9 +742,9 @@
                     ++_iter  )
             {
                 push_face( _mesh, _geom, _hfun,
-                   *_iter, _fdat, _fscr,
-                           _mesh. _ftwo,
-                    _nfac, _ndup, _pass, _opts) ;
+                   *_iter, _fdat, _fscr, _eadj,
+                    _mesh. _ftwo, _nfac, 
+                    _ndup, _pass, _star, _opts) ;
             }
             }
         }
@@ -731,6 +754,10 @@
         {
         //  _mesh._ttwo.clear();
         //  _mesh._ttwo.set_slots(_tnew.count() * +1) ;
+
+            auto &_fadj = (
+            _dim0 <= face_mode && _dim1 >= face_mode)
+                ? _mesh._ftwo : _mesh._fset;
 
             bool_type _safe = true ;
             if (_dim0 >  +0) _safe = false ;
@@ -748,7 +775,8 @@
 
                 push_tria( _mesh, _geom, _hfun,
                    *_iter, _sign, _tdat, 
-                    _tscr, _ntri, _pass, _opts) ;
+                    _tscr, _fadj, 
+                    _ntri, _pass, _star, _opts) ;
             }
             }
         }

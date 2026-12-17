@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 07 Nov., 2026
+     * Last updated: 17 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -308,12 +308,11 @@
 
             mesh::keep_all_2d <
                 real_type ,
-                iptr_type >  _halo   ;
+                iptr_type >  _halo;
 
-            _geom.intersect( _ldat ,
-                             _halo ) ;
+            _geom.intersect( _ldat, _halo );
 
-            if (_halo._list.count() <=  +2)
+        //  if (_halo._list.count() <=  +2)
             {
     /*--------------------- keep "best" intersections */
             auto _ioff = _halo._list.tend();
@@ -325,6 +324,7 @@
                 +std::numeric_limits
                     <real_type>::infinity();
 
+            auto constexpr _dEPS = 1. - 1.E-04 ;
             for (auto
                 _iter  = _halo._list.head();
                 _iter != _halo._list.tend();
@@ -338,13 +338,24 @@
                     geometry::lensqr_2d (
                        &_iter->pval(0), _ppos) ;
 
-                if (_near == _npos &&
-                    _dsqr >= _dmin &&
-                    _dsqr <= _best)
+                if (_dsqr>= _dmin &&
+                    _dsqr<= _best)
                 {
-                    _kind =
-                     rdel_opts::offT_kind  ;
+                    auto _okay = _near == _npos ;
+                    if (!_okay)
+                    {
+                    real_type _rsqr = 
+                        geometry::lensqr_2d(
+                       &_iter->pval(0),
+                       &_mesh._tria.
+                            node(_near)->pval(0)) ;
 
+                    _okay = 
+                    _rsqr > _dEPS * _dEPS * _dsqr ;
+                    }
+                    if (!_okay) continue;
+
+                    _kind =  rdel_opts::offT_kind ;
                     _best = _dsqr ;
                     _ioff = _iter ;
                 }
@@ -511,6 +522,16 @@
             _tcav , _tscr,
             _bcav , _bscr, _hint,
             _tdim , _pass, _args) ;
+
+    /*------------------------- test & requeue after push */
+        if(!_tnew.empty() && _emrk[_npos] <= -1)
+        {
+             node_data _ndat;
+            _ndat._node[0] = _npos ;
+            _ndat._pass  =   _pass ;
+            _emrk[_npos] = +1 ;
+            _etpq.push(_ndat) ;
+        }
          
         return ( _kind ) ;
     }

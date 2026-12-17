@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 18 Aug., 2021
+     * Last updated: 17 Dec., 2026
      *
-     * Copyright 2013-2021
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -82,68 +82,36 @@
         {
     /*--------------------- find adj. set of tria-to-node */
         public  :
-
         typedef typename
             mesh_type::tria_type tria_type ;
 
         public  :
-            real_type _dist =
-                std::numeric_limits
-                    <real_type>::infinity();
-
-            iptr_type _npos ;
+            iptr_type _base ;
 
         public  :
         __inline_call node_pred (
             iptr_type _nsrc
-            ) : _npos(_nsrc) {}
-    /*--------------------- find adj. set of tria-to-node */
+            ) : _base(_nsrc) {}
+
         __inline_call bool_type operator() (
             tria_type&_tria ,
             iptr_type _tpos ,
             iptr_type _fpos
             )
         {
-        #   define CLOSEST(_pptr, _qptr)   \
-            real_type _dsqr ;       \
-            _dsqr = geometry::lensqr_2d (  \
-               &_pptr->pval(0),     \
-               &_qptr->pval(0)) ;   \
-            if (this->_dist >= _dsqr)   \
-            {                       \
-                this->_dist =  _dsqr;   \
-                return true ;       \
-            }                       \
-
-    /*--------------------- add if minimise dist. to node */
-             auto _nptr =
-            _tria .node( this->_npos ) ;
-
-             auto _iptr = _tria.node(
-            _tria .tria(_tpos)->node(0)) ;
-             auto _jptr = _tria.node(
-            _tria .tria(_tpos)->node(1)) ;
-             auto _kptr = _tria.node(
-            _tria .tria(_tpos)->node(2)) ;
+    /*--------------------- push if tria. in star of node */
+            auto _cell = _tria.tria(_tpos) ;
 
             __unreferenced(_fpos) ;
 
-            if (_iptr != _nptr)
-            {
-                CLOSEST( _iptr, _nptr )
-            }
-            if (_jptr != _nptr)
-            {
-                CLOSEST( _jptr, _nptr )
-            }
-            if (_kptr != _nptr)
-            {
-                CLOSEST( _kptr, _nptr )
-            }
+            if (_cell->node( +0) == _base)
+                 return true ;
+            if (_cell->node( +1) == _base)
+                 return true ;
+            if (_cell->node( +2) == _base)
+                 return true ;
 
             return false;
-
-        #   undef CLOSEST
         }
         } ;
 
@@ -386,17 +354,6 @@
                 continue ;
             }
             
-            /*
-            if (feat_pred::feat_kind (
-                   &_pdat._pmid[0], 
-                _pred._list, _args) != hard_feat)
-            {
-                _ball._ball[2] *=   // reduce R for FEAT.
-                    (real_type) +.67 ;
-                continue ;
-            }
-            else */
-            
             break ;
         }
 
@@ -461,6 +418,13 @@
 
             _geom.intersect( _hdat, _halo) ;
 
+            real_type _WPOS[3] = {
+            _mesh._tria.node(_base)->pval(0) , 
+            _mesh._tria.node(_base)->pval(1) ,
+                +0.5 * _ball->_data._ball[2]
+                } ;
+            _mesh._tria.update(_WPOS, _base) ;
+
             iptr_type _inum  = +0 ;
             for (auto
                 _iter  = _halo._list.head () ;
@@ -470,6 +434,8 @@
     /*--------------------- push nodes + constraint faces */
                 iptr_type _hint = _mesh.
                     _tria. node(_base)->next() ;
+
+                auto constexpr F = hard_feat ;
 
                 real_type  _PPOS[3] ; // weight = 0
                 _PPOS[0] = _iter->pval(0) ;
@@ -487,8 +453,8 @@
                     _mesh._tria.node(
                         _node)->fdim() = 1 ;
 
-                    _mesh._tria.node(
-                        _node)->feat() = 0 ;
+                    _mesh._tria.node( // collar = feature
+                        _node)->feat() = F ;
 
                     _mesh._tria.node(
                         _node)->topo() = 2 ;

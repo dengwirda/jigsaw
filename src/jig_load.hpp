@@ -323,6 +323,20 @@
             this->_jjig->
                 _mesh_opts.rad3() = _rad3;
         }
+        __normal_call void_type push_mesh_lam2 (
+            double        _lam2
+            )
+        {
+            this->_jjig->
+                _mesh_opts.lam2() = _lam2;
+        }
+        __normal_call void_type push_mesh_lam3 (
+            double        _lam3
+            )
+        {
+            this->_jjig->
+                _mesh_opts.lam3() = _lam3;
+        }
         __normal_call void_type push_mesh_off2 (
             double        _off2
             )
@@ -791,6 +805,15 @@
             (real_type)  0.,
         std::numeric_limits<real_type>::infinity())
 
+        __testREAL("MESH-LAM2",
+            _jcfg._mesh_opts.lam2(),
+            (real_type)  0.,
+        std::numeric_limits<real_type>::infinity())
+        __testREAL("MESH-LAM3",
+            _jcfg._mesh_opts.lam3(),
+            (real_type)  0.,
+        std::numeric_limits<real_type>::infinity())
+
         __warnREAL("MESH-RAD2",
             _jcfg._mesh_opts.rad2(),
             (real_type)  1.,
@@ -1018,6 +1041,11 @@
             __pushRVAL(_jcfg._mesh_opts.rad2()));
         _jlog.push("  MESH-RAD3 = " +
             __pushRVAL(_jcfg._mesh_opts.rad3()));
+
+        _jlog.push("  MESH-LAM2 = " +
+            __pushRVAL(_jcfg._mesh_opts.lam2()));
+        _jlog.push("  MESH-LAM3 = " +
+            __pushRVAL(_jcfg._mesh_opts.lam3()));
 
         _jlog.push("  MESH-OFF2 = " +
             __pushRVAL(_jcfg._mesh_opts.off2()));

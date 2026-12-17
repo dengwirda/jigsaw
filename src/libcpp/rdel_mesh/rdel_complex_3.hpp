@@ -35,9 +35,9 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 02 Aug., 2022
+     * Last updated: 11 Dec., 2026
      *
-     * Copyright 2013-2022
+     * Copyright 2013-2026
      * Darren Engwirda
      * d.engwirda@gmail.com
      * https://github.com/dengwirda/
@@ -165,6 +165,29 @@
                 tria_node ,
                 tria_tria ,
                 tria_core >       tria_type ;
+
+    class star_node
+        {
+        public  :
+    /*---------------------------------------- star pivot */
+        iptr_type                   _node;
+        char_type                   _fdim;
+
+        public  :
+        __inline_call star_node (
+            iptr_type _nsrc = -1,
+            char_type _dsrc = +0
+            ) : _node(_nsrc), _fdim(_dsrc) {}
+
+        __inline_call char_type fdim (
+            tria_type&_tria,
+            iptr_type _npos 
+           ) const
+        {   return _npos == this->_node
+                ?  this->_fdim 
+                : _tria.node(_npos)->fdim() ;
+        }
+        } ;
 
     #define __hashscal sizeof(iptr_type)/sizeof(uint32_t)
 

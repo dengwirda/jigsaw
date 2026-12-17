@@ -271,6 +271,20 @@
             this->
            _jjig->_mesh_rad3 = _rad3;
         }
+        __normal_call void_type push_mesh_lam2 (
+            double        _lam2
+            )
+        {
+            this->
+           _jjig->_mesh_lam2 = _lam2;
+        }
+        __normal_call void_type push_mesh_lam3 (
+            double        _lam3
+            )
+        {
+            this->
+           _jjig->_mesh_lam3 = _lam3;
+        }
         __normal_call void_type push_mesh_off2 (
             double        _off2
             )

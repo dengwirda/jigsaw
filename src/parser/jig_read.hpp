@@ -35,7 +35,7 @@
      *
     --------------------------------------------------------
      *
-     * Last updated: 13 Nov., 2026
+     * Last updated: 14 Dec., 2026
      *
      * Copyright 2013-2026
      * Darren Engwirda
@@ -154,6 +154,12 @@
         ) { }
     __normal_call void_type push_mesh_rad3 (
         double       /*_rad3*/
+        ) { }
+    __normal_call void_type push_mesh_lam2 (
+        double /*_lam2*/
+        ) { }
+    __normal_call void_type push_mesh_lam3 (
+        double /*_lam3*/
         ) { }
     __normal_call void_type push_mesh_off2 (
         double       /*_off2*/
@@ -586,6 +592,16 @@
             if (_stok[0] == "MESH_RAD3")
                 {
             __putREAL(push_mesh_rad3, _stok) ;
+                }
+            else
+            if (_stok[0] == "MESH_LAM2")
+                {
+            __putREAL(push_mesh_lam2, _stok) ;
+                }
+            else
+            if (_stok[0] == "MESH_LAM3")
+                {
+            __putREAL(push_mesh_lam3, _stok) ;
                 }
             else
             if (_stok[0] == "MESH_OFF2")

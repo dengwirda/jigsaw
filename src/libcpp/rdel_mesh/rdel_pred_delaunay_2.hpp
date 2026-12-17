@@ -97,6 +97,8 @@
 
     namespace mesh {
 
+#   define __bias_bnds          // preference "bnd" faces
+
     template <
     typename G ,
     typename H ,
@@ -261,6 +263,8 @@
     }
 
     } ;
+
+#   undef  __bias_bnds
 
 
     }
